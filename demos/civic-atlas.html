@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murmurum Civic Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engraved civic plate; human drama in serif, cold receipts in monospace
+   IDEA: a forensic sand table of local government, ruled in brass, cut by a meridian of TODAY
+   PICTURE: the full-screen 3D atlas: obsidian platforms, issue tracks, crimson fault trenches, gold and teal lines
+   COLOUR and TYPE: obsidian #0b0d11, parchment rules #e8dec8, slate #586375; gold money, teal vendors, cinnabar splits and silence; Fraunces + IBM Plex Mono + IBM Plex Sans
+   LAYOUT: map fills the screen; title, search and filters top-left, hover card at cursor, drawer right on click */
+:root{color-scheme:dark;--bg:#0b0d11;--bone:#e8dec8;--dim:#8f93a0;--slate:#586375;--gold:#e6a844;--teal:#3ad1c4;--crim:#e24a38;--brass:#d9c08a;--rule:rgba(232,222,200,.16);--panel:rgba(12,14,19,.94)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--bone);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+.mono,.m{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:0}
+.serif{font-family:Fraunces,Georgia,serif}
+#cv{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;will-change:transform;text-shadow:0 0 4px #0b0d11,0 0 10px #0b0d11}
+.ld{font:500 23px Fraunces,Georgia,serif;color:var(--bone)}
+.lq{font:italic 400 16px Fraunces,Georgia,serif;color:#cfc5ae}
+.li{font:500 13px "IBM Plex Sans",sans-serif;color:#b9b2a2;pointer-events:auto;cursor:pointer}.li:hover{color:#fff}
+.ly{font:500 13px "IBM Plex Mono",monospace;color:#8f8a7c}
+.lt{font:500 13px "IBM Plex Mono",monospace;color:#0b0d11;background:var(--brass);padding:2px 8px;text-shadow:none}
+.lm{font:500 13px "IBM Plex Sans",sans-serif;color:#fff;background:rgba(80,18,14,.92);border:1px solid var(--crim);padding:2px 7px;text-shadow:none;pointer-events:auto;cursor:pointer}
+.lm b{color:var(--crim);font:500 13px "IBM Plex Mono",monospace;margin-right:5px}.lm span{font:500 13px "IBM Plex Mono",monospace;color:#ffb3a8}
+.ln{font:500 13px "IBM Plex Sans",sans-serif;color:var(--brass);background:rgba(11,13,17,.85);border:1px solid rgba(217,192,138,.55);padding:1px 7px;text-shadow:none;pointer-events:auto;cursor:pointer}.ln span{font-family:"IBM Plex Mono",monospace}
+.lv{font:italic 400 13px Fraunces,Georgia,serif;color:#a7a391;border:1px solid rgba(232,222,200,.25);background:#07080b;padding:1px 8px;text-shadow:none}
+.lr{font:500 13px "IBM Plex Sans",sans-serif;pointer-events:auto;cursor:pointer}
+.lc{white-space:normal;width:220px;background:var(--panel);border:1px solid var(--rule);padding:6px 9px;font-size:13px;line-height:1.35;text-shadow:none;pointer-events:auto;cursor:pointer}
+.lc q{display:block;font:italic 400 15px/1.3 Fraunces,Georgia,serif;color:#fff;quotes:none}.lc span{font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.hud{position:fixed;top:12px;left:12px;width:min(440px,calc(100vw - 24px))}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.title h1{font:500 24px Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.search{margin-top:8px;display:flex;align-items:center;border-bottom:1px solid rgba(232,222,200,.35)}
+.search input{flex:1;font:16px "IBM Plex Sans",sans-serif;border:0;background:transparent;color:var(--bone);min-height:40px;outline:0;padding:0 2px}
+.search:focus-within{border-bottom-color:var(--brass)}
+#results{list-style:none;margin:4px 0 0;padding:4px 0;background:var(--panel);border:1px solid var(--rule);display:none;max-height:52dvh;overflow:auto}
+#results.on{display:block}
+#results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;min-height:40px;padding:0 10px;border-radius:0}
+#results button:hover,#results button:focus-visible{background:rgba(232,222,200,.07)}
+#results small{font:13px "IBM Plex Mono",monospace;color:var(--dim);white-space:nowrap}
+#results .k{font-size:13px;color:var(--dim);width:74px;flex:none}
+button,.btn{font:500 14px "IBM Plex Sans",sans-serif;color:var(--bone);background:rgba(12,14,19,.9);border:1px solid var(--rule);border-radius:0;min-height:38px;padding:0 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:rgba(232,222,200,.45)}
+button:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.chips{display:flex;gap:0;margin-top:10px;flex-wrap:wrap}
+.chips button{min-height:36px;font-size:13px;margin:0 -1px -1px 0}
+.chips button[aria-pressed=true]{background:var(--bone);color:#0b0d11;border-color:var(--bone)}
+.chips .m{margin-left:6px}
+#trace{display:none;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--rule);padding:4px 4px 4px 10px;font-size:13px;background:var(--panel)}
+#trace.on{display:flex}#trace span{flex:1}#trace button{min-height:32px;font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 1px 0;font-size:13px;color:var(--dim);text-shadow:0 0 6px #0b0d11}
+.key i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px}
+#loadbtn{min-height:30px;font-size:13px;padding:0 10px}
+#msg{font-size:13px;color:var(--crim);margin:6px 0 0;display:none}
+#tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--panel);border:1px solid var(--rule);padding:8px 10px;font-size:13px;line-height:1.4;width:280px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#tip b{display:block;font:500 16px Fraunces,Georgia,serif;color:#fff}#tip .d{font-family:"IBM Plex Mono",monospace;color:var(--dim)}#tip q{display:block;font:italic 400 15px/1.3 Fraunces,Georgia,serif;margin-top:4px;quotes:none}
+.vt{display:inline-flex;gap:2px;vertical-align:-2px;margin-right:6px}.vt i{width:7px;height:12px}
+#drawer{position:fixed;top:12px;right:12px;bottom:12px;width:350px;background:var(--panel);border:1px solid var(--rule);padding:14px 16px;overflow-y:auto;transform:translateX(calc(100% + 24px));transition:transform .25s ease}
+#drawer.open{transform:none}
+#drawer .x{float:right;min-height:32px;margin:0 0 6px 8px}
+.crumb{font-size:13px;color:var(--dim);margin:0}
+#drawer h2{font:500 24px/1.12 Fraunces,Georgia,serif;margin:4px 0 4px}
+.meta{font:13px "IBM Plex Mono",monospace;color:var(--dim);margin:0 0 10px}
+.status{display:inline-block;font:500 13px "IBM Plex Mono",monospace;padding:2px 8px;margin-bottom:8px;border:1px solid}
+.s-miss{border-color:var(--crim);color:#ffb3a8;background:rgba(226,74,56,.12)}.s-next{border-color:var(--brass);color:var(--brass)}.s-done{border-color:var(--slate);color:#b8c0cc}.s-split{border-color:var(--crim);color:#ffb3a8}.s-vault{border-color:#3a3f49;color:#a7a391}
+#drawer h3{font:600 13px "IBM Plex Sans",sans-serif;color:var(--dim);margin:16px 0 6px;border-top:1px solid var(--rule);padding-top:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule)}.facts div{padding:7px 9px;border-right:1px solid var(--rule)}.facts div:last-child{border:0}.facts b{display:block;font:500 16px "IBM Plex Mono",monospace;white-space:nowrap}.facts span{font-size:13px;color:var(--dim)}
+.seats{display:grid;gap:2px;font-size:13px}.seats div{display:flex;align-items:center;gap:8px}.seats i{width:9px;height:15px;flex:none}.seats b{margin-left:auto;font:500 13px "IBM Plex Mono",monospace}
+blockquote{margin:0 0 10px;padding:2px 0 2px 12px;border-left:1px solid var(--brass)}
+blockquote q{font:italic 400 17px/1.35 Fraunces,Georgia,serif;quotes:none;color:#fff}blockquote cite{display:block;font:normal 13px "IBM Plex Mono",monospace;color:var(--dim);margin:4px 0 6px}
+.hist{list-style:none;margin:0;padding:0;font-size:13px}.hist li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule);cursor:pointer}.hist li i{width:8px;height:8px;flex:none}.hist li.on{color:#fff}.hist .m{color:var(--dim);flex:none}
+.rel{display:flex;flex-wrap:wrap;gap:6px}.rel button{min-height:32px;font-size:13px}
+.note{font-size:13px;color:var(--dim);border-top:1px solid var(--rule);padding-top:8px;margin-top:14px}
+#err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+@media(max-width:700px){.key{display:none}#drawer{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:56dvh;transform:translateY(calc(100% + 40px))}#drawer.open{transform:none}.title h1{font-size:21px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="3D civic atlas of local government issues"></canvas>
+<div id="labels"></div>
+<div class="hud">
+ <div class="title"><h1>Murmurum Civic Atlas</h1><button id="loadbtn" title="Load a Murmurum JSON dataset">Load JSON</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+ <div class="search"><input id="q" type="search" placeholder="Search issues, directors, vendors, laws or any phrase" autocomplete="off" aria-label="Search"></div>
+ <ul id="results"></ul>
+ <div id="trace"><span id="ttext"></span><button id="tclear">Clear</button></div>
+ <div class="chips" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="miss" aria-pressed="false">What's missing<span class="m" id="nMiss"></span></button><button data-f="next" aria-pressed="false">What's next<span class="m" id="nNext"></span></button><button data-f="hot" aria-pressed="false">Contested<span class="m" id="nHot"></span></button></div>
+ <p class="key"><span><i style="background:#586375"></i>routine</span><span><i style="background:#e24a38"></i>split vote · silence</span><span><i style="background:#e6a844"></i>money</span><span><i style="background:#3ad1c4"></i>shared vendor</span><span><i style="background:#d9c08a"></i>today · next</span><span id="dsname"></span></p>
+ <p id="msg"></p>
+</div>
+<div id="tip"></div>
+<aside id="drawer"></aside>
+<div id="err"><p>This atlas needs WebGL, which this browser or frame isn't providing.</p></div>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/OrbitControls.js"></script>
+<script>
+/*
+  window.loadAtlasData(dataset) — Murmurum dataset schema (all dates ISO "YYYY-MM-DD"; dollars are whole USD)
+  {
+    name?: "Bear Valley Springs", asOf?: "2026-11-20",
+    jurisdictions: [{ id, name, short?, order?, seats?: [{ id, name }] }],     // order = north-to-south; put the primary agency in the middle
+    topics:        [{ id, jurisdictionId, name }],
+    issues:        [{ id, topicId, name, summary?, closedSession?: bool }],
+    meetings:      [{ id, issueId, date, title?, items?: [{ title, minutes }], dollars?, minutes?, speakers?, videoUrl? }],
+    votes:         [{ meetingId, seatId, vote: "yes"|"no"|"absent" }],
+    quotes:        [{ meetingId, speaker, seatId?, text, timestamp?: "1:14:02", seconds?, videoUrl? }],
+    relationships: [{ id?, kind: "vendor"|"law"|"budget", name, issueIds?, meetingIds?, fromIssueId?, toIssueIds? }],
+    missingItems:  [{ issueId, what, promisedMeetingId?, dueDate? }],
+    nextItems:     [{ issueId, what, date }]
+  }
+*/
+{
+const $=q=>document.querySelector(q);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const clamp=v=>Math.max(0,Math.min(1,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAY=864e5;
+const pd=s=>{if(s==null)return NaN;if(typeof s==='number')return s;return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+'T12:00:00':s)};
+const iso=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const fmtS=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmtM=t=>new Date(t).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+const months=ms=>Math.max(1,Math.round(ms/(30.4*DAY)));
+const usd=v=>!v?'—':v>=1e6?`$${(v/1e6).toFixed(1)}M`:v>=1e3?`$${Math.round(v/1e3)}K`:`$${Math.round(v)}`;
+
+// ======================= sample dataset, generated in the same schema real data uses
+function makeSample(){
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const NOW=new Date(2026,10,20).getTime();
+const DATA=[
+ {name:'Community Services District',short:'CSD',topics:[
+  {name:'Budget',issues:[['Annual budget adoption',14,.5,.95,0],['Reserve policy',.3,.6,.5,1],['Pension liability',3.1,.4,.3,0]]},
+  {name:'Water',issues:[['Water rate study',3.8,.85,.9,0],['Well rehabilitation',1.6,.3,.6,0],['Meter replacement program',2.1,.5,.4,1],['Lake water levels',.4,.6,.8,0]]},
+  {name:'Roads',issues:[['Pavement management plan',5.2,.4,.7,0],['Speed limit review',.1,.9,.95,0],['Gate and entry upgrades',.9,.7,.5,1]]},
+  {name:'Public safety',issues:[['Patrol staffing',2.4,.75,.85,0],['Camera network proposal',.6,.95,.7,1],['Fire fuel reduction',.8,.2,.9,0]]},
+  {name:'Recreation',issues:[['Equestrian center lease',.5,.8,.6,1],['Golf course operations',1.2,.65,.7,0]]},
+  {name:'Closed session',issues:[['Real property negotiation',0,.5,.6,0,1],['Anticipated litigation',0,.5,.8,0,1],['Personnel evaluation',0,.5,.5,0,1]]}]},
+ {name:'Water District',short:'Water District',topics:[
+  {name:'Groundwater',issues:[['Sustainability plan',6,.5,.7,0],['Well monitoring network',.7,.2,.5,0]]},
+  {name:'Supply',issues:[['Imported water allocation',4,.4,.8,0],['Storage project study',2.5,.55,.4,1]]},
+  {name:'Charges',issues:[['Standby charges',1.1,.7,.5,1],['Rate hearing',1.9,.85,.85,0],['Water rights',0,.5,.6,0,1]]}]},
+ {name:'County',short:'County',topics:[
+  {name:'Land use',issues:[['Zoning variance hearings',.3,.6,.7,0],['Short-term rental rules',.2,.85,.9,0]]},
+  {name:'Sheriff',issues:[['Response times',.05,.7,.75,0],['Substation staffing',1.4,.5,.4,1]]},
+  {name:'County roads',issues:[['Highway shoulder project',8,.3,.4,1]]}]},
+ {name:'State',short:'State',topics:[
+  {name:'Water project',issues:[['Delivery forecasts',.05,.3,.9,0]]},
+  {name:'Fire and insurance',issues:[['Insurance availability',.05,.9,.95,0],['Defensible space rules',.05,.6,.7,0]]},
+  {name:'Transparency law',issues:[['Public records requests',.05,.5,.6,0],['Open meeting rules',.05,.4,.5,0]]}]}
+];
+const BOARDS=[{seats:['Director A','Director B','Director C','Director D','Director E'],bloc:[1,3],cal:[4,2]},{seats:['Director F','Director G','Director H','Director I','Director J'],bloc:[0,2],cal:[2,3]},{seats:['Supervisor 1','Supervisor 2','Supervisor 3','Supervisor 4','Supervisor 5'],bloc:[2,4],cal:[2,1]},{seats:null,cal:[3,3]}];
+const VENDORS={'Engineering consultant A':['Pavement management plan','Highway shoulder project','Storage project study','Well rehabilitation'],'Rate consultant B':['Water rate study','Rate hearing','Standby charges'],'Insurance broker C':['Fire fuel reduction','Insurance availability','Defensible space rules'],'Technology vendor D':['Camera network proposal','Response times','Public records requests']};
+const QB=[['dir',"I'd like a date, not next quarter."],['staff',"We'll come back with options at a future meeting."],['dir',"I'm not comfortable voting without the full cost picture."],['pub',"This affects every household, and nobody mailed us anything."],['dir',"This is the third time this item has been continued."],['pub',"Can the consultant's report go in the packet before the next meeting?"],['dir',"I move we approve the staff recommendation."],['pub',"There were forty people here tonight. That should tell you something."],['staff',"The numbers in the packet are preliminary."],['pub',"Who is actually paying for this?"],['dir',"Why was this on the consent calendar at all?"],['dir',"Where does the public safety data actually go?"]];
+const PHRASES=['next quarter','come back with options','packet','consent calendar','public safety data'];
+const ITEMS=['Staff report and update','Public hearing','Consider approval of contract','Budget amendment','Discussion and direction to staff','Receive and file','Second reading of ordinance'];
+
+const juris=[],topics=[],issues=[],meets=[],byId={},ents=new Map();
+const ent=(name,kind)=>{if(!ents.has(name))ents.set(name,{name,kind,meets:[],id:'e-'+slug(name)});return ents.get(name)};
+function nthWd(y,mo,wd,n){const d=new Date(y,mo,1);return new Date(y,mo,1+(wd-d.getDay()+7)%7+(n-1)*7).getTime()}
+DATA.forEach((g,ji)=>{const J={id:'j-'+slug(g.name),name:g.name,short:g.short,kids:[],board:BOARDS[ji]};juris.push(J);
+ g.topics.forEach(t=>{const Tp={name:t.name,parent:J,kids:[]};J.kids.push(Tp);topics.push(Tp);
+  t.issues.forEach(s=>{const [name,usd,con,rec,loose,ghost]=s;
+   const I={id:'i-'+slug(name),name,parent:Tp,J,usd,con,loose:!!loose,ghost:!!ghost,meets:[]};Tp.kids.push(I);issues.push(I);byId[I.id]=I;
+   const e=Math.round(47-(1-rec)*34),L=10+Math.floor(rnd()*26),st=name==='Annual budget adoption'?0:Math.max(0,e-L);
+   const vend=Object.keys(VENDORS).find(v=>VENDORS[v].includes(name));
+   for(let m=st;m<=e;m++){
+    if(m!==st&&m!==e&&rnd()>(ghost?.3:.32+.42*con))continue;
+    const y=2022+Math.floor((11+m)/12),mo=(11+m)%12,t=nthWd(y,mo,...J.board.cal);if(t>NOW)continue;
+    const isLast=m===e,comments=ghost?0:Math.round(Math.pow(rnd(),1.4)*45*(.25+con)),minutes=Math.round(ghost?15+rnd()*50:5+rnd()*25+con*70*rnd()),dollars=usd*(.25+rnd()*.75);
+    const c=ghost?0:clamp(con*.7+comments/60*.45-.12+(rnd()-.5)*.22);
+    const nItems=1+Math.floor(rnd()*3),items=[];let left=minutes;
+    for(let k=0;k<nItems;k++){const mins=k===nItems-1?left:Math.max(2,Math.round(left*(.3+rnd()*.4)));left-=mins;items.push({title:k===0?(ghost?'Closed session: '+name.toLowerCase():ITEMS[Math.floor(rnd()*ITEMS.length)]):ITEMS[Math.floor(rnd()*ITEMS.length)],mins:Math.max(1,mins)})}
+    const M={id:I.id+'-'+m,parent:I,m,t,comments,minutes,dollars,c,items,quotes:[],votes:null,ents:[],last:loose&&isLast,vendor:null};
+    if(vend&&rnd()<.55){items[items.length-1].title='Contract with '+vend;M.vendor=vend;M.ents.push(ent(vend,'Vendor'))}
+    const B=J.board;
+    if(!ghost&&B.seats&&rnd()<.72){M.votes=B.seats.map((_,si)=>{if(rnd()<.06)return 'A';if(B.bloc.includes(si)&&rnd()<c*.95)return 'N';return rnd()<.05?'N':'Y'})}
+    if(!ghost){const nq=1+(rnd()<.55?1:0);for(let k=0;k<nq;k++){let q=QB[Math.floor(rnd()*QB.length)];if(M.last&&k===0)q=QB[1];if(VENDORS['Technology vendor D'].includes(name)&&k===1)q=QB[11];
+      const who=q[0]==='staff'?'Staff':q[0]==='pub'?'Public speaker '+(1+Math.floor(rnd()*Math.max(1,comments))):B.seats?(M.votes&&M.votes.indexOf('N')>=0&&rnd()<.7?B.seats[M.votes.indexOf('N')]:B.seats[Math.floor(rnd()*5)]):'Agency staff';
+      const ts=`${Math.floor(rnd()*2)}:${String(Math.floor(rnd()*60)).padStart(2,'0')}:${String(Math.floor(rnd()*60)).padStart(2,'0')}`;
+      if(!M.quotes.some(x=>x.text===q[1])){M.quotes.push({who,text:q[1],ts});if(/^(Director|Supervisor)/.test(who))M.ents.push(ent(who+' ('+J.short+')','Speaker'));for(const p of PHRASES)if(q[1].toLowerCase().includes(p))M.ents.push(ent('"'+p+'"','Phrase'))}}}
+    M.ents=[...new Set(M.ents)];M.ents.forEach(x=>x.meets.push(M));
+    I.meets.push(M);meets.push(M);byId[M.id]=M}
+  });
+ });
+});
+meets.sort((a,b)=>a.t-b.t);
+
+const PROMISED={'Reserve policy':'Reserve target options','Meter replacement program':'Cost update','Gate and entry upgrades':'Bid results','Camera network proposal':'Privacy policy','Equestrian center lease':'Revised lease terms','Storage project study':'Feasibility study results','Standby charges':'Charge review','Substation staffing':'Staffing study','Highway shoulder project':'New construction date'};
+const NEXTS=['Public hearing','Second reading','Contract award','Staff update','Final adoption','Budget review'];
+const LAWS={'Open meeting law':['Open meeting rules','Real property negotiation','Anticipated litigation','Personnel evaluation'],'State defensible space rules':['Defensible space rules','Fire fuel reduction','Insurance availability']};
+const ORD={'Water District':0,'Community Services District':1,'County':2,'State':3};
+const tid=T=>T.parent.id+'-'+slug(T.name),sid=(J,i)=>J.id+'-s'+(i+1),byN=n=>issues.find(I=>I.name===n);
+const ds={name:'Sample district (invented)',asOf:iso(NOW),
+ jurisdictions:juris.map(J=>({id:J.id,name:J.name,short:J.short,order:ORD[J.name],seats:J.board.seats?J.board.seats.map((n,i)=>({id:sid(J,i),name:n})):[]})),
+ topics:topics.map(T=>({id:tid(T),jurisdictionId:T.parent.id,name:T.name})),
+ issues:issues.map(I=>({id:I.id,topicId:tid(I.parent),name:I.name,closedSession:I.ghost||undefined})),
+ meetings:meets.map(M=>({id:M.id,issueId:M.parent.id,date:iso(M.t),title:M.items[0].title,items:M.items.map(i=>({title:i.title,minutes:i.mins})),dollars:Math.round(M.dollars*1e6),minutes:M.minutes,speakers:M.comments})),
+ votes:meets.flatMap(M=>M.votes?M.votes.map((v,s)=>({meetingId:M.id,seatId:sid(M.parent.J,s),vote:v==='Y'?'yes':v==='N'?'no':'absent'})):[]),
+ quotes:meets.flatMap(M=>M.quotes.map(q=>{const B=M.parent.J.board,si=B.seats?B.seats.indexOf(q.who):-1;return {meetingId:M.id,speaker:q.who,seatId:si>=0?sid(M.parent.J,si):undefined,text:q.text,timestamp:q.ts}})),
+ relationships:[],missingItems:[],nextItems:[]};
+for(const [name] of Object.entries(VENDORS)){const e=ents.get(name);if(e)ds.relationships.push({kind:'vendor',name,issueIds:[...new Set(e.meets.map(M=>M.parent.id))],meetingIds:e.meets.map(M=>M.id)})}
+for(const [name,list] of Object.entries(LAWS))ds.relationships.push({kind:'law',name,issueIds:list.map(n=>byN(n)).filter(Boolean).map(I=>I.id)});
+{const B=byN('Annual budget adoption');ds.relationships.push({kind:'budget',name:'Annual budget → capital projects',fromIssueId:B.id,toIssueIds:issues.filter(I=>I.J===B.J&&I!==B&&!I.ghost&&I.usd>=1&&I.parent!==B.parent).map(I=>I.id)})}
+ds.relationships.push({kind:'budget',name:'Water rate study → water capital',fromIssueId:byN('Water rate study').id,toIssueIds:['Meter replacement program','Well rehabilitation'].map(n=>byN(n).id)});
+ds.relationships.push({kind:'budget',name:'Rate hearing → supply projects',fromIssueId:byN('Rate hearing').id,toIssueIds:['Storage project study','Imported water allocation'].map(n=>byN(n).id)});
+for(const I of issues){const L=I.meets[I.meets.length-1];
+ if(I.loose&&NOW-L.t>120*DAY)ds.missingItems.push({issueId:I.id,what:PROMISED[I.name]||'Promised follow-up',promisedMeetingId:L.id,dueDate:iso(L.t+91*DAY)});
+ else if(!I.ghost&&NOW-L.t<80*DAY){let y=2026,mo=10,k=0,n=0;while(n<(I.con>.7?2:1)&&k<6){const t=nthWd(y,mo,...I.J.board.cal);if(t>NOW+3*DAY){ds.nextItems.push({issueId:I.id,what:NEXTS[(I.name.length+n*3)%NEXTS.length],date:iso(t)});n++}mo++;if(mo>11){mo=0;y++}k++}}}
+return ds}
+
+// ======================= renderer (persistent)
+if(!window.THREE||!THREE.OrbitControls){$('#err').style.display='grid';throw new Error('three missing')}
+const V=THREE.Vector3,C=h=>new THREE.Color(h);
+const cv=$('#cv');let W=innerWidth,H=innerHeight;
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('#err').style.display='grid';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();scene.background=C('#0b0d11');
+const camera=new THREE.PerspectiveCamera(40,W/H,1,12000);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=true;controls.dampingFactor=.1;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI*.44;controls.minDistance=25;controls.maxDistance=2600;controls.screenSpacePanning=false;
+function resize(){W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(cv);resize();
+scene.add(new THREE.HemisphereLight(0xf3ead8,0x0d0f14,.78));
+const sun=new THREE.DirectionalLight(0xfff0d8,.62);sun.position.set(-.5,1,.7);scene.add(sun);
+const box=new THREE.BoxGeometry(1,1,1);box.translate(0,.5,0);
+const COL={plat:0x101318,q1:0x13161c,q2:0x15191f,rule:0xe8dec8,slate:'#586375',disc:'#8d8a80',crim:'#e24a38',gold:0xe6a844,teal:0x3ad1c4,brass:0xd9c08a,law:0xa9a294,pipY:'#d8d0bf',pipA:'#2c323c'};
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const hatch=canvasTex(64,64,(g)=>{g.fillStyle='#2a0b08';g.fillRect(0,0,64,64);g.strokeStyle='#e24a38';g.lineWidth=2.2;for(let i=-64;i<128;i+=11){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.stroke()}g.globalAlpha=.45;for(let i=-64;i<128;i+=22){g.beginPath();g.moveTo(i+64,0);g.lineTo(i,64);g.stroke()}});
+const glowT=canvasTex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+
+// ======================= model + world (rebuilt on every load)
+let A=null,world=null,filter='all',trace=null,relHi=null;
+const LBL=$('#labels');let defs=[],quoteDefs=[];
+const dummy=new THREE.Object3D();
+function normalize(ds){
+ if(!ds||!Array.isArray(ds.jurisdictions)||!Array.isArray(ds.issues)||!Array.isArray(ds.meetings))throw new Error('Dataset needs jurisdictions, topics, issues and meetings arrays.');
+ const asOf=pd(ds.asOf)||Date.now();
+ const J=ds.jurisdictions.map((j,i)=>({id:j.id,name:j.name||j.id,short:j.short||j.name||j.id,order:j.order??i,seats:(j.seats||[]).map(s=>({id:s.id,name:s.name||s.id})),kids:[]})).sort((a,b)=>a.order-b.order);
+ const jb=new Map(J.map(j=>[j.id,j])),tb=new Map(),ib=new Map(),mb=new Map();
+ for(const t of ds.topics||[]){const P=jb.get(t.jurisdictionId);if(!P)continue;const T={id:t.id,name:t.name||t.id,parent:P,kids:[]};P.kids.push(T);tb.set(T.id,T)}
+ for(const i of ds.issues){const T=tb.get(i.topicId);if(!T)continue;const I={id:i.id,name:i.name||i.id,summary:i.summary||'',ghost:!!i.closedSession,parent:T,J:T.parent,meets:[],rels:[],next:[],missing:null};T.kids.push(I);ib.set(I.id,I)}
+ for(const m of ds.meetings){const I=ib.get(m.issueId),t=pd(m.date);if(!I||!isFinite(t))continue;const items=(m.items&&m.items.length?m.items:[{title:m.title||'Agenda item',minutes:m.minutes||0}]).map(x=>({title:x.title||'Agenda item',minutes:+x.minutes||0}));
+  const M={id:m.id,parent:I,t,title:m.title||items[0].title,items,dollars:+m.dollars||0,minutes:+m.minutes||items.reduce((s,x)=>s+x.minutes,0),speakers:+m.speakers||0,videoUrl:m.videoUrl||null,votes:null,quotes:[]};I.meets.push(M);mb.set(M.id,M)}
+ for(const v of ds.votes||[]){const M=mb.get(v.meetingId);if(!M)continue;const seats=M.parent.J.seats;let si=seats.findIndex(s=>s.id===v.seatId);if(si<0){seats.push({id:v.seatId,name:v.seatId});si=seats.length-1}
+  if(!M.votes)M.votes=[];M.votes[si]=v.vote==='yes'?'Y':v.vote==='no'?'N':'A'}
+ for(const M of mb.values())if(M.votes)M.votes=M.parent.J.seats.map((_,i)=>M.votes[i]||'A');
+ for(const q of ds.quotes||[]){const M=mb.get(q.meetingId);if(!M)continue;M.quotes.push({who:q.speaker||'Speaker',seatId:q.seatId||null,text:q.text||'',ts:q.timestamp||'',seconds:q.seconds!=null?+q.seconds:tsToSec(q.timestamp),videoUrl:q.videoUrl||M.videoUrl||null})}
+ const rels=[];for(const r of ds.relationships||[]){const kind=r.kind==='budget'?'budget':r.kind==='law'?'law':'vendor';
+  if(kind==='budget'){const from=ib.get(r.fromIssueId),to=(r.toIssueIds||[]).map(id=>ib.get(id)).filter(Boolean);if(!from||!to.length)continue;rels.push({kind,name:r.name||from.name+' funding',from,to,issues:[from,...to],meets:[]})}
+  else{const iss=(r.issueIds||[]).map(id=>ib.get(id)).filter(Boolean),ms=(r.meetingIds||[]).map(id=>mb.get(id)).filter(Boolean);if(iss.length<1)continue;rels.push({kind,name:r.name||r.id||'Relationship',issues:iss,meets:ms})}}
+ for(const x of ds.missingItems||[]){const I=ib.get(x.issueId);if(!I)continue;const pm=mb.get(x.promisedMeetingId);I.missing={what:x.what||'Promised follow-up',due:pd(x.dueDate)||((pm||I.meets[I.meets.length-1]||{t:asOf}).t+91*DAY),pm:pm||null}}
+ for(const x of ds.nextItems||[]){const I=ib.get(x.issueId),t=pd(x.date);if(!I||!isFinite(t))continue;I.next.push({I,t,what:x.what||'Next step'})}
+ const issues=[...ib.values()].filter(I=>I.meets.length||I.next.length);issues.forEach(I=>{I.meets.sort((a,b)=>a.t-b.t);I.next.sort((a,b)=>a.t-b.t);I.last=I.meets[I.meets.length-1]||null});
+ J.forEach(j=>{j.kids=j.kids.filter(T=>(T.kids=T.kids.filter(I=>issues.includes(I))).length)});const Js=J.filter(j=>j.kids.length);
+ rels.forEach(R=>{R.issues=R.issues.filter(I=>issues.includes(I));R.issues.forEach(I=>I.rels.push(R))});
+ const isSplit=M=>!!(M.votes&&M.votes.includes('N'));
+ issues.forEach(I=>{const k=I.meets.filter(isSplit).length;I.contested=k>=2&&k>=I.meets.length*.3});
+ const all=[...mb.values()].filter(M=>issues.includes(M.parent));
+ const tmin=Math.min(...all.map(M=>M.t),asOf),d0=new Date(tmin);
+ return {name:ds.name||'Dataset',asOf,J:Js,issues,meets:all,rels,isSplit,y0:d0.getFullYear(),m0:d0.getMonth()}}
+function tsToSec(ts){if(!ts)return null;const p=String(ts).split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((s,v)=>s*60+v,0)}
+const isSplit=M=>!!(M.votes&&M.votes.includes('N'));
+const tally=v=>{const y=v.filter(x=>x==='Y').length,n=v.filter(x=>x==='N').length;return [y,n]};
+const hOf=M=>2+12*clamp(.55*Math.log10(1+M.dollars/1e5)/2.3+.45*M.minutes/110);
+
+function build(){
+ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==box)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()})}
+ world=new THREE.Group();scene.add(world);LBL.innerHTML='';defs=[];
+ const add=o=>{world.add(o);return o};
+ const monthF=t=>{const d=new Date(t);return (d.getFullYear()-A.y0)*12+d.getMonth()-A.m0+(d.getDate()-1)/31};
+ const span=monthF(A.asOf)+6.5,XS=Math.max(6,Math.min(12,560/span)),X0=-span*XS/2+40;
+ const xOf=t=>X0+monthF(t)*XS,XT=xOf(A.asOf),XF=X0+span*XS,nR=A.rels.length,XL=X0-112-nR*3.2,TRACK=11,QPAD=13,QGAP=7,AVE=30,SURF=2.6,TD=.9;
+ Object.assign(A,{xOf,XT,XF,XL,X0,XS,SURF,TRACK});
+ let z=0;for(const J of A.J){J.z0=z;z+=8;J.kids.forEach((Q,qi)=>{if(qi)z+=QGAP;Q.z0=z;z+=QPAD;Q.kids.forEach(I=>{I.z=z+TRACK/2;z+=TRACK});z+=3;Q.z1=z});z+=6;J.z1=z;z+=AVE}
+ const ZM=(z-AVE)/2;for(const J of A.J){J.z0-=ZM;J.z1-=ZM;J.kids.forEach(Q=>{Q.z0-=ZM;Q.z1-=ZM;Q.kids.forEach(I=>I.z-=ZM)})}
+ const ZMIN=A.J[0].z0,ZMAX=A.J[A.J.length-1].z1;Object.assign(A,{ZMIN,ZMAX});
+ const flat=c=>new THREE.MeshLambertMaterial({color:c});
+ const slab=(x0,x1,z0,z1,y0,y1,c)=>{const m=add(new THREE.Mesh(box,flat(c)));m.position.set((x0+x1)/2,y0,(z0+z1)/2);m.scale.set(x1-x0,y1-y0,z1-z0);return m};
+ const rect=(x0,x1,z0,z1,y)=>[x0,y,z0,x1,y,z0,x1,y,z0,x1,y,z1,x1,y,z1,x0,y,z1,x0,y,z1,x0,y,z0];
+ const lines=(arr,c,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));return add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:op})))};
+ for(const I of A.issues)for(const M of I.meets){M.x=xOf(M.t);M.z=I.z;M.h=I.ghost?.2:hOf(M)}
+ // missing trenches: rectangles cut out of the platform's top layer
+ const holes=[];for(const I of A.issues)if(I.missing&&I.last){const x0=I.last.x+3.8,x1=XT-.5;if(x1-x0>1)holes.push({I,x0,x1,z0:I.z-3.9,z1:I.z+3.9})}
+ // districts, topic quarters (two layers: solid base + top layer with trench holes), engraved rules
+ const rules=[],ticks=[],fine=[];
+ for(const J of A.J){slab(XL,XF+14,J.z0,J.z1,0,1,COL.plat);rules.push(...rect(XL,XF+14,J.z0,J.z1,1.01));
+  J.kids.forEach((Q,qi)=>{const qx0=XL+8,qx1=XF+6,c=qi%2?COL.q2:COL.q1;slab(qx0,qx1,Q.z0,Q.z1,1,SURF-TD,c);
+   const hs=holes.filter(h=>h.z0>=Q.z0&&h.z1<=Q.z1),xs=[...new Set([qx0,qx1,...hs.flatMap(h=>[h.x0,h.x1])])].sort((a,b)=>a-b),zs=[...new Set([Q.z0,Q.z1,...hs.flatMap(h=>[h.z0,h.z1])])].sort((a,b)=>a-b);
+   for(let zi=0;zi<zs.length-1;zi++){let run=null;for(let xi=0;xi<xs.length-1;xi++){const cx=(xs[xi]+xs[xi+1])/2,cz=(zs[zi]+zs[zi+1])/2,hole=hs.some(h=>cx>h.x0&&cx<h.x1&&cz>h.z0&&cz<h.z1);
+     if(!hole){if(run==null)run=xs[xi]}else if(run!=null){slab(run,xs[xi],zs[zi],zs[zi+1],SURF-TD,SURF,c);run=null}}if(run!=null)slab(run,xs[xs.length-1],zs[zi],zs[zi+1],SURF-TD,SURF,c)}
+   rules.push(...rect(qx0,qx1,Q.z0,Q.z1,SURF+.02));for(const I of Q.kids)fine.push(qx0+90,SURF+.015,I.z+TRACK/2,qx1,SURF+.015,I.z+TRACK/2)});
+  for(let m=0;m<=Math.ceil(span);m++){const t=new Date(A.y0,A.m0+m,1).getTime(),x=xOf(t);if(x>XF)break;(new Date(t).getMonth()===0?ticks:fine).push(x,SURF+.03,J.z0+3,x,SURF+.03,J.z1-3)}}
+ lines(rules,COL.rule,.24);lines(ticks,COL.rule,.14);lines(fine,COL.rule,.035);
+ // the meridian: a razor beam of brass light at TODAY
+ {const L=ZMAX-ZMIN+50,zc=(ZMIN+ZMAX)/2;const bm=new THREE.MeshBasicMaterial({color:0xf6e3b4});for(const [y,h] of [[SURF,.35],[SURF+44,.18]]){const b=add(new THREE.Mesh(box,bm));b.position.set(XT,y,zc);b.scale.set(.3,h,L)}for(const zz of [ZMIN-25,ZMAX+25]){const b=add(new THREE.Mesh(box,bm));b.position.set(XT,SURF,zz);b.scale.set(.3,44,.3)}
+  const glow=add(new THREE.Mesh(new THREE.PlaneGeometry(L,46),new THREE.MeshBasicMaterial({color:0xd9c08a,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})));glow.material.opacity=.11;glow.rotation.y=Math.PI/2;glow.position.set(XT,SURF+23,zc);
+  const halo=add(new THREE.Mesh(new THREE.PlaneGeometry(10,L),new THREE.MeshBasicMaterial({color:0xd9c08a,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending})));halo.rotation.x=-Math.PI/2;halo.position.set(XT,SURF+.05,zc);
+  const fz=add(new THREE.Mesh(new THREE.PlaneGeometry(XF+6-XT,ZMAX-ZMIN),new THREE.MeshBasicMaterial({color:0xd9c08a,transparent:true,opacity:.025,depthWrite:false})));fz.rotation.x=-Math.PI/2;fz.position.set((XT+XF+6)/2,SURF+.04,zc)}
+ // trench floors and rims
+ A.missObjs=holes.map(h=>{const w=h.x1-h.x0,d=h.z1-h.z0,t=hatch.clone();t.needsUpdate=true;t.repeat.set(w/7,d/7);
+  const fl=add(new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t})));fl.rotation.x=-Math.PI/2;fl.position.set((h.x0+h.x1)/2,SURF-TD+.02,h.I.z);fl.userData.miss=h.I;
+  const rim=lines(rect(h.x0,h.x1,h.z0,h.z1,SURF+.03),0xe24a38,.95);
+  const post=add(new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:0xe24a38,transparent:true,opacity:.55})));post.position.set(XT-.9,SURF,h.I.z);post.scale.set(.5,7,h.z1-h.z0);post.userData.miss=h.I;
+  return {I:h.I,fl,rim,post}});
+ // instanced milestone blocks, vote pips, turnout bars, vault openings
+ const bR=[],pR=[],tR=[],vR=[];
+ for(const I of A.issues)for(const M of I.meets){
+  if(I.ghost){vR.push({M,x:M.x,y:SURF+.02,z:M.z,sx:6.4,sy:.05,sz:7.4,col:C('#050608')});continue}
+  bR.push({M,x:M.x,y:SURF,z:M.z,sx:Math.min(6.4,A.XS*.66),sy:M.h,sz:7.2,col:C(isSplit(M)?COL.crim:M.votes?COL.slate:COL.disc)});
+  if(M.votes){const n=M.votes.length,w=Math.min(6.4,A.XS*.66);M.votes.forEach((v,s)=>pR.push({M,seat:s,x:M.x-w/2+(s+.5)*w/n,y:SURF+M.h,z:M.z,sx:w/n*.72,sy:.9,sz:3.4,col:C(v==='Y'?COL.pipY:v==='N'?COL.crim:COL.pipA)}))}
+  const tw=Math.max(.3,clamp(M.speakers/40)*6.2);tR.push({M,x:M.x-3.1+tw/2,y:SURF,z:M.z+3.85,sx:tw,sy:Math.max(.2,clamp(M.speakers/40)*2.6),sz:.5,col:C('#d8d0bf')})}
+ const inst=(recs,mat)=>{const m=add(new THREE.InstancedMesh(box,mat||flat(0xffffff),Math.max(1,recs.length)));recs.forEach((r,k)=>{dummy.position.set(r.x,r.y,r.z);dummy.scale.set(r.sx,r.sy,r.sz);dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);m.setColorAt(k,r.col)});m.count=recs.length;m.userData.recs=recs;m.userData.base=recs.map(r=>r.col.clone());return m};
+ A.blocks=inst(bR);A.pips=inst(pR);A.turn=inst(tR);A.vaults=inst(vR,new THREE.MeshBasicMaterial({color:0xffffff}));A.bR=bR;
+ {const a=[];for(const r of vR){const x0=r.x-3.2,x1=r.x+3.2,z0=r.z-3.7,z1=r.z+3.7,y=SURF+.06;a.push(...rect(x0,x1,z0,z1,y),...rect(x0+.8,x1-.8,z0+.8,z1-.8,y-.01))}if(a.length)lines(a,0xe8dec8,.3)}
+ {const a=[];for(const I of A.issues){if(I.ghost||!I.meets.length)continue;const x0=I.meets[0].x,x1=I.missing?I.last.x:Math.max(I.last.x,I.next.length?XT:I.last.x);a.push(x0,SURF+.08,I.z,x1,SURF+.08,I.z)}if(a.length)lines(a,COL.rule,.3)}
+ // what's next: brass ghosts beyond the meridian
+ const nm=new THREE.MeshBasicMaterial({color:0xd9c08a,transparent:true,opacity:.14,depthWrite:false});A.nextObjs=[];
+ for(const I of A.issues)for(const N of I.next){N.x=Math.min(xOf(N.t),XF);const m=add(new THREE.Mesh(box,nm));m.position.set(N.x,SURF,I.z);m.scale.set(6,6,7.2);m.userData.next=N;
+  const e=add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(6,6,7.2)),new THREE.LineBasicMaterial({color:0xd9c08a})));e.position.set(N.x,SURF+3,I.z);
+  const from=I.last?I.last.x+3.2:XT;const d=lines([from,SURF+.1,I.z,N.x-3,SURF+.1,I.z],0xd9c08a,.5);A.nextObjs.push({N,m,e,d})}
+ // relationship lines in the gutters: teal vendors, bone laws, gold money; all routed to trunks on the west edge
+ const RC={vendor:COL.teal,law:COL.law,budget:COL.gold};A.rels.forEach((R,k)=>{R.col=RC[R.kind];R.tx=XL+96+ (nR-1-k)*3.2;
+  const pts=[];const zs=[];const gut=I=>I.z+TRACK/2-1.1+(k%5)*.42;
+  const point=(I,x)=>{const gz=gut(I);zs.push(gz);pts.push([x,I.z+(I.ghost?3.7:3.7),x,gz],[x,gz,R.tx,gz])};
+  if(R.kind==='budget'){for(const T of R.to){const f=T.meets[0];if(!f)continue;const src=R.from.meets.filter(M=>M.t<=f.t).slice(-1)[0]||R.from.meets[0];if(src){point(R.from,src.x);R.meets.push(src)}point(T,f.x);R.meets.push(f)}}
+  else for(const I of R.issues){const M=R.meets.find(m=>m.parent===I)||I.meets[0];if(M){point(I,M.x);if(!R.meets.includes(M))R.meets.push(M)}}
+  if(!zs.length)return;pts.push([R.tx,Math.min(...zs),R.tx,Math.max(...zs)]);R.topZ=Math.min(...zs);R.segs=[];
+  for(const [x0,z0,x1,z1] of pts){const len=Math.hypot(x1-x0,z1-z0);if(len<.01)continue;const m=add(new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:R.col,transparent:true,opacity:.3,depthWrite:false})));const hz=Math.abs(x1-x0)>Math.abs(z1-z0);
+   m.position.set((x0+x1)/2,SURF+.1,(z0+z1)/2);m.scale.set(hz?len+.5:.5,.2,hz?.5:len+.5);m.userData.rel=R;R.segs.push(m)}});
+ // labels
+ const def=(cls,show,pos,html,anchor,onclick,tag)=>{const el=document.createElement('div');el.className='lb '+cls;el.innerHTML=html;LBL.appendChild(el);if(onclick)el.addEventListener('click',onclick);const d={el,show,pos,anchor:anchor||'-50%,-50%',on:false,tag};defs.push(d);return d};
+ for(const J of A.J)def('ld',d=>d>280,()=>new V(XL+10,SURF,J.z0+6),esc(J.name),'0,-100%');
+ for(const J of A.J)for(const Q of J.kids)def('lq',d=>d>140&&d<1700,()=>new V(XL+12,SURF,Q.z0+QPAD/2+1),esc(Q.name),'0,-50%');
+ for(const I of A.issues)def('li',d=>d<760,()=>new V(XL+90,SURF,I.z),esc(I.name),'-100%,-50%',()=>openIssue(I),{I});
+ for(let m=0;m<=span;m++){const t=new Date(A.y0,A.m0+m,1);if(t.getMonth()===0)def('ly',d=>d<2400,()=>new V(xOf(t.getTime()),SURF,A.J[0].z0+4),String(t.getFullYear()),'0,-50%')}
+ def('lt',d=>true,()=>new V(XT,SURF+46,ZMIN-4),`TODAY ${esc(iso(A.asOf))}`,'-50%,-100%');
+ for(const o of A.missObjs){const I=o.I;def('lm',d=>d<1500,()=>new V(XT-1.4,SURF+7.5,I.z),`<b>MISSING</b>${esc(I.missing.what)} <span>· ${months(A.asOf-I.missing.due)} mo overdue</span>`,'-100%,-50%',()=>openIssue(I),{I,miss:1})}
+ for(const o of A.nextObjs){const N=o.N;def('ln',d=>d<1100,()=>new V(N.x+3.4,SURF+3,N.I.z),`NEXT ${esc(N.what)} <span>${esc(fmtS(N.t))}</span>`,'0,-50%',()=>openNext(N),{I:N.I})}
+ for(const I of A.issues)if(I.ghost&&I.meets.length)def('lv',d=>d<760,()=>new V(I.meets[0].x-4.4,SURF,I.z),'Closed session — no public record','-100%,-50%',null,{I});
+ for(const R of A.rels)if(R.segs)def('lr',d=>d<600,()=>new V(R.tx,SURF+.5,R.topZ-2),`<span style="color:#${new THREE.Color(R.col).getHexString()}">${esc(R.name)}</span>`,'-50%,-100%',()=>setTrace({kind:'rel',R}));
+ quoteDefs=[0,1,2,3].map(()=>{const el=document.createElement('div');el.className='lb lc';LBL.appendChild(el);return {el,on:false,M:null}});
+ // HUD counts
+ $('#nMiss').textContent=A.issues.filter(I=>I.missing).length;$('#nNext').textContent=A.issues.filter(I=>I.next.length).length;$('#nHot').textContent=A.issues.filter(I=>I.contested).length;
+ $('#dsname').textContent=A.name;
+ const portrait=W/H<.8;setSph(new V(portrait?40:-75,0,portrait?0:-75),portrait?Math.max(1500,(ZMAX-ZMIN)*1.9):Math.max(820,(ZMAX-ZMIN)*1.2/Math.min(1.4,W/H)*1.1),Math.PI*(portrait?.2:.27),portrait?-.1:-.28);
+ applyColors();
+}
+
+// ======================= colouring: filters and traces
+const BGC=C('#0b0d11');
+const dimmed=I=>(filter==='miss'&&!I.missing)||(filter==='next'&&!I.next.length)||(filter==='hot'&&!I.contested)||(trace&&!trace.issues.has(I));
+function applyColors(){if(!A||!A.blocks)return;
+ for(const m of [A.blocks,A.pips,A.turn,A.vaults]){m.userData.recs.forEach((r,k)=>{const c=m.userData.base[k].clone(),I=r.M.parent;
+   if(dimmed(I)||(trace&&trace.meets&&!trace.meets.has(r.M)&&trace.kind!=='rel'))c.lerp(BGC,.82);
+   else if(trace&&trace.meets&&trace.meets.has(r.M)&&m===A.blocks)c.lerp(C('#ffffff'),.18);
+   m.setColorAt(k,c)});m.instanceColor.needsUpdate=true}
+ for(const o of A.missObjs){const on=!dimmed(o.I);o.fl.material.color.set(on?0xffffff:0x2a2f38);o.rim.visible=o.post.visible=on}
+ for(const o of A.nextObjs){const on=!dimmed(o.N.I);o.m.visible=o.e.visible=o.d.visible=on}
+ const lit=new Set(relHi?[relHi]:trace&&trace.kind==='rel'?[trace.R]:[]);
+ for(const R of A.rels)if(R.segs)for(const s of R.segs){s.material.opacity=lit.has(R)?1:lit.size?.06:(trace?.06:.3);s.scale.y=lit.has(R)?.7:.2}
+ if(world){world.children.filter(o=>o.userData.glow).forEach(o=>world.remove(o));
+  if(trace&&trace.meets)for(const M of trace.meets){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:trace.dissent&&trace.dissent.has(M)?0xe24a38:0xe8dec8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.position.set(M.x,A.SURF+(M.h||0)+2,M.z);s.scale.setScalar(9);s.userData.glow=1;world.add(s)}}}
+function setTrace(t){
+ if(!t){trace=null;$('#trace').classList.remove('on')}
+ else if(t.kind==='rel'){const R=t.R;trace={kind:'rel',R,issues:new Set(R.issues),meets:null};$('#ttext').innerHTML=`<span style="color:#${new THREE.Color(R.col).getHexString()}">${esc(R.name)}</span> <span class="m" style="color:var(--dim)">· ${R.kind} · ${R.issues.length} tracks</span>`}
+ else if(t.kind==='seat'){const meets=new Set([...t.dissent,...t.spoke]);trace={kind:'seat',issues:new Set([...meets].map(M=>M.parent)),meets,dissent:t.dissent};$('#ttext').innerHTML=`${esc(t.name)} <span class="m" style="color:var(--dim)">· dissented <span style="color:#ff8a7a">${t.dissent.size}</span> · spoke ${t.spoke.size}</span>`}
+ else if(t.kind==='phrase'){trace={kind:'phrase',issues:new Set(t.meets.map(M=>M.parent)),meets:new Set(t.meets)};$('#ttext').innerHTML=`<span class="serif" style="font-style:italic">“${esc(t.q)}”</span> <span class="m" style="color:var(--dim)">· ${t.meets.length} meetings</span>`}
+ if(t)$('#trace').classList.add('on');applyColors()}
+$('#tclear').onclick=()=>{relHi=null;setTrace(null)};
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyColors();
+ if(filter==='miss'||filter==='next')flyTo(new V(A.XT-70,0,(A.ZMIN+A.ZMAX)/2),Math.max(600,(A.ZMAX-A.ZMIN)*.95),Math.PI*.22,-.55)}));
+
+// ======================= search: issues, seats, vendors, laws, money lines, free phrases
+const qEl=$('#q'),res=$('#results');
+function seatIndex(){const out=[];for(const J of A.J)J.seats.forEach((s,si)=>{const dissent=new Set(),spoke=new Set();
+  for(const T of J.kids)for(const I of T.kids)for(const M of I.meets){if(M.votes&&M.votes[si]==='N')dissent.add(M);if(M.quotes.some(q=>q.seatId===s.id||q.who===s.name))spoke.add(M)}
+  out.push({name:`${s.name} (${J.short})`,dissent,spoke})});return out}
+let seatCache=null;
+function search(){const s=qEl.value.trim().toLowerCase();if(!s||!A){res.classList.remove('on');res.innerHTML='';return}
+ seatCache=seatCache||seatIndex();const rows=[];
+ for(const x of seatCache)if(x.name.toLowerCase().includes(s))rows.push(['seat',x.name,`no ${x.dissent.size} · spoke ${x.spoke.size}`,()=>setTrace({kind:'seat',...x})]);
+ for(const R of A.rels)if(R.name.toLowerCase().includes(s)&&R.segs)rows.push([R.kind==='budget'?'money':R.kind,R.name,`${R.issues.length} tracks`,()=>setTrace({kind:'rel',R})]);
+ for(const I of A.issues)if(I.name.toLowerCase().includes(s))rows.push(['issue',I.name,I.parent.name,()=>openIssue(I)]);
+ if(s.length>=3){const ms=A.meets.filter(M=>M.quotes.some(q=>q.text.toLowerCase().includes(s)));if(ms.length)rows.push(['phrase',`“${qEl.value.trim()}”`,`${ms.length} mtgs`,()=>setTrace({kind:'phrase',q:qEl.value.trim(),meets:ms})])}
+ res.innerHTML=rows.length?rows.slice(0,9).map((r,k)=>`<li><button data-k="${k}"><span class="k">${esc(r[0])}</span><span style="flex:1">${esc(r[1])}</span><small>${esc(r[2])}</small></button></li>`).join(''):`<li style="padding:8px 10px;color:var(--dim)">No matches</li>`;
+ res._rows=rows;res.classList.add('on')}
+qEl.addEventListener('input',search);qEl.addEventListener('focus',search);
+qEl.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}if(e.key==='Escape'){qEl.value='';search()}});
+res.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const r=res._rows[+b.dataset.k];qEl.value='';search();qEl.blur();r[3]()});
+
+// ======================= hover + drawer
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),tip=$('#tip');let ptr=null,dirty=false,down=null;
+const edgeG=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1).translate(0,.5,0));
+const hov=new THREE.LineSegments(edgeG,new THREE.LineBasicMaterial({color:0xffffff}));hov.visible=false;scene.add(hov);
+const sel=new THREE.LineSegments(edgeG,new THREE.LineBasicMaterial({color:0xd9c08a}));sel.visible=false;scene.add(sel);
+const outline=(o,M)=>{o.position.set(M.x,A.SURF-.05,M.z);o.scale.set(Math.min(6.4,A.XS*.66)+.6,(M.h||.2)+(M.votes?1.3:.4),7.8);o.visible=true};
+function hitAt(sx,sy){if(!A)return null;mv.set(sx/W*2-1,-(sy/H)*2+1);ray.setFromCamera(mv,camera);
+ const objs=[A.pips,A.blocks,A.turn,A.vaults,...A.missObjs.flatMap(o=>[o.fl,o.post]),...A.nextObjs.map(o=>o.m),...A.rels.flatMap(R=>R.segs||[])];
+ const h=ray.intersectObjects(objs,false)[0];if(!h)return null;const o=h.object;
+ if(o.isInstancedMesh){const r=o.userData.recs[h.instanceId];return r?{kind:o===A.pips?'pip':o===A.vaults?'vault':o===A.turn?'turn':'block',r,M:r.M}:null}
+ if(o.userData.miss)return {kind:'miss',I:o.userData.miss};if(o.userData.next)return {kind:'next',N:o.userData.next};if(o.userData.rel)return {kind:'rel',R:o.userData.rel};return null}
+const pipC=v=>v==='Y'?COL.pipY:v==='N'?COL.crim:'#3a414d';
+const vstrip=v=>{const [y,n]=tally(v);return `<span class="vt">${v.map(x=>`<i style="background:${pipC(x)}"></i>`).join('')}</span><span class="m">${y>n?'PASSED':'FAILED'} ${y}–${n}</span>`};
+function tipHTML(h){
+ if(h.kind==='miss'){const I=h.I;return `<span class="d">${esc(I.J.short)} · ${esc(I.parent.name)}</span><b>${esc(I.name)}</b><span style="color:#ff8a7a">Missing: ${esc(I.missing.what)}</span><br><span class="d">due ${esc(iso(I.missing.due))} · ${months(A.asOf-I.missing.due)} mo overdue</span>`}
+ if(h.kind==='next'){const N=h.N;return `<span class="d">next · ${esc(iso(N.t))}</span><b>${esc(N.I.name)}</b>${esc(N.what)}`}
+ if(h.kind==='rel'){const R=h.R;return `<span class="d">${esc(R.kind==='budget'?'money flow':R.kind)}</span><b>${esc(R.name)}</b>${R.issues.map(I=>esc(I.name)+' <span class="d">'+esc(I.J.short)+'</span>').join('<br>')}`}
+ const M=h.M,I=M.parent;let s=`<span class="d">${esc(iso(M.t))} · ${esc(I.J.short)}</span><b>${esc(I.name)}</b>`;
+ if(I.ghost)return s+`Closed session <span class="d">· ${M.minutes} min · no public record</span>`;
+ if(h.kind==='pip'){const v=M.votes[h.r.seat];s+=`${esc(I.J.seats[h.r.seat].name)} <span class="m" style="color:${pipC(v)}">${v==='Y'?'YES':v==='N'?'NO':'ABSENT'}</span><br>`}
+ if(h.kind==='turn')s+=`<span class="m">${M.speakers}</span> residents spoke<br>`;
+ s+=`${esc(M.title)}<br><span class="d">${usd(M.dollars)} · ${M.minutes} min · ${M.speakers} spoke</span><br>`;if(M.votes)s+=vstrip(M.votes)+'<br>';
+ if(M.quotes[0])s+=`<q>“${esc(M.quotes[0].text)}”</q><span class="d">${esc(M.quotes[0].who)} · ${esc(M.quotes[0].ts)}</span>`;return s}
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];dirty=true});
+cv.addEventListener('pointerleave',()=>{ptr=null;tip.style.display='none';hov.visible=false;relHi=null;applyColors()});
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];fly=null});
+cv.addEventListener('wheel',()=>{fly=null},{passive:true});
+cv.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(d>6||e.button!==0)return;const h=hitAt(e.clientX,e.clientY);if(!h)return;
+ if(h.kind==='miss')openIssue(h.I);else if(h.kind==='next')openNext(h.N);else if(h.kind==='rel')setTrace({kind:'rel',R:h.R});else openMeeting(h.M)});
+const drawer=$('#drawer');
+const playUrl=q=>{if(!q.videoUrl)return null;const s=q.seconds!=null?Math.max(0,Math.floor(q.seconds)):null;if(s==null)return q.videoUrl;
+ if(/youtu\.?be/.test(q.videoUrl))return q.videoUrl+(q.videoUrl.includes('?')?'&':'?')+'t='+s;return q.videoUrl.split('#')[0]+'#t='+s};
+const head=I=>`<button class="x">Close</button><p class="crumb">${esc(I.J.name)} › ${esc(I.parent.name)}</p><h2>${esc(I.name)}</h2>`;
+function statusOf(I){return I.ghost?'<span class="status s-vault">CLOSED SESSION · NO PUBLIC RECORD</span>':I.missing?`<span class="status s-miss">MISSING · ${esc(I.missing.what)} · ${months(A.asOf-I.missing.due)} MO OVERDUE</span>`:I.next.length?`<span class="status s-next">NEXT · ${esc(I.next[0].what)} · ${esc(iso(I.next[0].t))}</span>`:'<span class="status s-done">NO OPEN ITEMS</span>'}
+function hist(I,M){return `<h3>Track history · <span class="m">${I.meets.length}</span> meetings</h3><ul class="hist">${I.meets.slice().reverse().map(m=>`<li${m===M?' class="on"':''} data-m="${esc(m.id)}"><i style="background:${I.ghost?'#050608':isSplit(m)?COL.crim:m.votes?COL.slate:COL.disc}"></i><span class="m">${esc(iso(m.t))}</span>${esc(m.title)}</li>`).join('')}</ul>`}
+function relHTML(I){return I.rels.length?`<h3>Connected through</h3><div class="rel">${I.rels.map(R=>`<button data-r="${A.rels.indexOf(R)}" style="border-color:#${new THREE.Color(R.col).getHexString()}">${esc(R.name)}</button>`).join('')}</div>`:''}
+function wire(I){drawer.querySelector('.x').onclick=closeDrawer;const byM=new Map(I.meets.map(m=>[m.id,m]));drawer.querySelectorAll('[data-m]').forEach(li=>li.onclick=()=>openMeeting(byM.get(li.dataset.m)));
+ drawer.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setTrace({kind:'rel',R:A.rels[+b.dataset.r]}))}
+const note='<p class="note">Figures, votes and quotes come from the loaded dataset. The built-in sample is invented.</p>';
+function openIssue(I){sel.visible=false;let h=head(I)+statusOf(I);
+ if(I.summary)h+=`<p>${esc(I.summary)}</p>`;
+ if(I.missing){const pm=I.missing.pm||I.last;h+=`<p>At the <span class="m">${esc(iso(pm.t))}</span> meeting the public was told a <b>${esc(I.missing.what.toLowerCase())}</b> would follow. Nothing has appeared on an agenda since. It was due <span class="m">${esc(iso(I.missing.due))}</span>.</p>`;
+  const q=pm.quotes&&pm.quotes[0];if(q)h+=`<blockquote><q>“${esc(q.text)}”</q><cite>${esc(q.who)} · ${esc(q.ts)}</cite></blockquote>`}
+ if(!I.ghost)h+=`<div class="facts"><div><b>${I.meets.length}</b><span>meetings</span></div><div><b>${I.meets.filter(isSplit).length}</b><span>split votes</span></div><div><b>${I.meets.reduce((s,m)=>s+m.speakers,0)}</b><span>spoke</span></div></div>`;
+ drawer.innerHTML=h+relHTML(I)+hist(I,null)+note;drawer.classList.add('open');wire(I);
+ if(I.meets.length)flyTo(new V((I.meets[0].x+A.XT)/2,0,I.z),Math.max(220,(A.XT-I.meets[0].x)*.9),Math.PI*.3,-.2)}
+function openNext(N){const I=N.I;drawer.innerHTML=head(I)+`<span class="status s-next">NEXT · ${esc(N.what)} · ${esc(iso(N.t))}</span>`+I.next.map(n=>`<p><span class="m">${esc(iso(n.t))}</span> · ${esc(n.what)}</p>`).join('')+relHTML(I)+hist(I,null)+note;drawer.classList.add('open');wire(I);flyTo(new V(N.x-30,0,I.z),180,Math.PI*.34,-.3)}
+function openMeeting(M){const I=M.parent;outline(sel,M);
+ let h=head(I)+`<p class="meta">${esc(fmt(M.t))} · ${esc(M.title)}</p>`;
+ if(I.ghost)h+=`<span class="status s-vault">CLOSED SESSION · NO PUBLIC RECORD</span><p><span class="m">${M.minutes}</span> minutes behind closed doors.</p>`;
+ else{h+=isSplit(M)?'<span class="status s-split">SPLIT VOTE</span>':M.votes?'<span class="status s-done">DECIDED</span>':'<span class="status s-done">DISCUSSED</span>';
+  h+=`<div class="facts"><div><b>${usd(M.dollars)}</b><span>involved</span></div><div><b>${M.minutes}</b><span>minutes</span></div><div><b>${M.speakers}</b><span>spoke</span></div></div>`;
+  if(M.votes){const [y,n]=tally(M.votes);h+=`<h3>The vote · <span class="m">${y>n?'PASSED':'FAILED'} ${y}–${n}</span></h3><div class="seats">${M.votes.map((v,s)=>`<div><i style="background:${pipC(v)}"></i>${esc(I.J.seats[s].name)}<b style="color:${v==='N'?'#ff8a7a':'inherit'}">${v==='Y'?'YES':v==='N'?'NO':'ABSENT'}</b></div>`).join('')}</div>`}
+  if(M.items.length>1)h+=`<h3>Agenda items</h3>${M.items.map(i=>`<p style="margin:2px 0;font-size:13px">${esc(i.title)} <span class="m" style="color:var(--dim)">· ${i.minutes} min</span></p>`).join('')}`;
+  if(M.quotes.length)h+=`<h3>What was said</h3>`+M.quotes.map(q=>{const u=playUrl(q);return `<blockquote><q>“${esc(q.text)}”</q><cite>${esc(q.who)} · ${esc(q.ts)}</cite>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Play from <span class="m" style="margin-left:6px">${esc(q.ts||'start')}</span></a>`:`<button disabled style="opacity:.5">No video linked</button>`}</blockquote>`}).join('');
+  if(I.missing&&M===I.last)h+=`<p style="color:#ff8a7a">Last appearance. Still missing: ${esc(I.missing.what)}.</p>`}
+ drawer.innerHTML=h+'<div style="margin-top:12px">'+statusOf(I)+'</div>'+relHTML(I)+hist(I,M)+note;drawer.classList.add('open');wire(I);flyTo(new V(M.x,M.h||0,M.z),95,Math.PI*.32,null)}
+function closeDrawer(){drawer.classList.remove('open');sel.visible=false}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+// ======================= camera + loop
+let fly=null;
+function setSph(t,d,phi,th){controls.target.copy(t);camera.position.set(t.x+d*Math.sin(phi)*Math.sin(th),t.y+d*Math.cos(phi),t.z+d*Math.sin(phi)*Math.cos(th))}
+function flyTo(t,d,phi,theta){const sp=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)),to={t,d,phi:phi==null?sp.phi:phi,theta:theta==null?sp.theta:theta};let dt=to.theta-sp.theta;if(dt>Math.PI)to.theta-=2*Math.PI;if(dt<-Math.PI)to.theta+=2*Math.PI;
+ if(RM){setSph(to.t,to.d,to.phi,to.theta);return}fly={t0:performance.now(),a:{t:controls.target.clone(),d:sp.radius,phi:sp.phi,theta:sp.theta},b:to}}
+const pv=new V();
+function place(d,p){pv.copy(p).project(camera);if(pv.z<1&&Math.abs(pv.x)<1.1&&Math.abs(pv.y)<1.1){d.el.style.transform=`translate(${((pv.x+1)/2*W).toFixed(1)}px,${((1-pv.y)/2*H).toFixed(1)}px) translate(${d.anchor||'-50%,-100%'})`;return true}return false}
+function placeAll(camD){for(const d of defs){let show=false;if(d.show(camD)&&!(d.tag&&d.tag.I&&dimmed(d.tag.I))){const p=d.pos();if(p)show=place(d,p)}if(show!==d.on){d.el.style.display=show?'block':'none';d.on=show}}
+ for(const q of quoteDefs){let show=false;if(q.M)show=place(q,new V(q.M.x,A.SURF+q.M.h+2.2,q.M.z));if(show!==q.on){q.el.style.display=show?'block':'none';q.on=show}}}
+function pickQuotes(camD){const tgt=controls.target,cand=camD<200?A.bR.map(r=>r.M).filter(M=>M.quotes.length&&!dimmed(M.parent)&&(!trace||!trace.meets||trace.meets.has(M))&&Math.hypot(M.x-tgt.x,M.z-tgt.z)<camD*.55):[];
+ cand.sort((a,b)=>(isSplit(b)*40+b.speakers)-(isSplit(a)*40+a.speakers));const pick=[];for(const M of cand){if(pick.length>=4)break;if(pick.some(P=>Math.hypot(P.x-M.x,P.z-M.z)<24))continue;pick.push(M)}
+ quoteDefs.forEach((q,k)=>{const M=pick[k]||null;if(M!==q.M){q.M=M;if(M){const Q=M.quotes[0];q.el.innerHTML=`<span>${esc(iso(M.t))} · ${esc(Q.ts)}</span><q>“${esc(Q.text)}”</q><span>${esc(Q.who)}</span>`;q.el.onclick=()=>openMeeting(M)}}})}
+let lastQ=0;
+function frame(now){
+ if(fly){const p=Math.min(1,(now-fly.t0)/1100),e=p<.5?4*p*p*p:1-(-2*p+2)**3/2,a=fly.a,b=fly.b;setSph(a.t.clone().lerp(b.t,e),Math.exp(Math.log(a.d)+(Math.log(b.d)-Math.log(a.d))*e),a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);if(p>=1)fly=null}
+ controls.update();controls.target.y=0;const camD=camera.position.distanceTo(controls.target);
+ if(A){A.pips.visible=camD<460;A.turn.visible=camD<760;if(now-lastQ>250){lastQ=now;pickQuotes(camD)}
+  for(const o of A.missObjs)o.post.material.opacity=.35+.3*Math.sin(now*.004)**2;
+  if(dirty&&ptr){dirty=false;const h=hitAt(ptr[0],ptr[1]);if(h){tip.innerHTML=tipHTML(h);tip.style.display='block';tip.style.transform=`translate(${Math.min(ptr[0]+16,W-290)}px,${Math.min(ptr[1]+16,H-tip.offsetHeight-10)}px)`;
+    if(h.M&&!h.M.parent.ghost)outline(hov,h.M);else hov.visible=false;const nr=h.R||(h.M&&h.M.parent.rels[0])||null;if(!trace&&nr!==relHi){relHi=nr;applyColors()}cv.style.cursor='pointer'}
+   else{tip.style.display='none';hov.visible=false;if(relHi&&!trace){relHi=null;applyColors()}cv.style.cursor=''}}
+  placeAll(camD)}
+ renderer.render(scene,camera);requestAnimationFrame(frame)}
+controls.addEventListener('change',()=>{if(ptr)dirty=true});
+
+// ======================= public loader
+const msg=$('#msg');
+window.loadAtlasData=function(dataset){try{const next=normalize(typeof dataset==='string'?JSON.parse(dataset):dataset);if(!next.issues.length)throw new Error('No issues with meetings were found in this dataset.');
+  A=next;trace=null;relHi=null;seatCache=null;$('#trace').classList.remove('on');closeDrawer();build();msg.style.display='none';return {issues:A.issues.length,meetings:A.meets.length,relationships:A.rels.length}}
+ catch(e){msg.textContent='Could not load dataset: '+e.message;msg.style.display='block';throw e}};
+$('#loadbtn').onclick=()=>$('#file').click();
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{window.loadAtlasData(await f.text())}catch(err){}e.target.value=''});
+window.loadAtlasData(makeSample());
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmurum Review Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Archivo+Black&display=swap">
+<style>
+/* VOICE plain for residents (simple view), dense auditor's desk (detailed view)
+   IDEA the Review tab of the Murmurum site, same earth header, textured ground and bevelled panels as the home page and AI portal
+   PICTURE the report itself in panels; evidence opens in the same meeting player and page viewer the site uses
+   COLOUR textured near-black ground, earth-brown header, cream ink, orange call to action, red hold, amber guesses, green clear, periwinkle links
+   TYPE Archivo Black wordmark and headings, Archivo for everything else
+   LAYOUT simple: one 780px column; detailed: queue | report | evidence, stacking below 1180px and 760px */
+:root{color-scheme:dark;--g:#1c1b19;--p:#24221e;--p2:#161614;--ln:#3a3833;--ink:#e9e5dc;--cr:#f3ead8;--mut:#a8a49b;--lk:#a9b8ff;--or:#e48a2a;--rd:#ef6a52;--rdb:#3a1a14;--yl:#f2c37a;--ylb:#352a12;--gn:#9fd3a4;--gnb:#22301d;--bl:#a9b8ff;--blb:#1f2440}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--g);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 11px);color:var(--ink);font:15px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+a{color:var(--lk);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;line-height:1.15;color:#fff}
+p{margin:0 0 12px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+mark{background:rgba(242,195,122,.3);color:inherit;padding:0 2px}
+.earth{background-color:#4a3524;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 7px,rgba(255,255,255,.05) 7px 9px,transparent 9px 16px),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 6px,rgba(120,90,50,.25) 6px 8px,transparent 8px 13px);border-bottom:3px solid #2a1d12}
+.hd{max-width:1280px;margin:0 auto;padding:14px 24px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px}
+.logo{display:flex;align-items:center;gap:10px;padding-bottom:14px;text-decoration:none!important}
+.logo span{font-family:'Archivo Black',Archivo,sans-serif;font-size:32px;letter-spacing:1px;color:var(--cr);text-shadow:2px 2px 0 #1a120b,4px 4px 0 rgba(0,0,0,.35);line-height:1}
+.nav{display:flex;flex-wrap:wrap;gap:4px 6px;flex:1 1 auto;font-size:16px}
+.nav a{color:#fff;font-weight:700;padding:6px 12px 14px}
+.nav a:hover{color:#ffd9a8;text-decoration:none}
+.nav a.cur{background:var(--g);color:#ffd9a8;border:1px solid #2a1d12;border-bottom:0;border-radius:6px 6px 0 0;margin-bottom:-3px;padding-bottom:17px}
+.who{font-size:14px;font-weight:700;color:var(--cr);padding-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vbadge{background:#3d4a2c;color:#e8f0d6;border:1px solid #7d8f5a;font-size:12px;padding:2px 8px;border-radius:10px}
+.wrapx{max-width:1280px;margin:0 auto;padding:16px 24px 0}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:10px}
+.crumb b{color:var(--ink);font-weight:600}
+.notice{background:linear-gradient(#fff3c4,#f7e39a);color:#3a2c05;border:1px solid #c9a93a;border-radius:4px;padding:10px 14px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0}
+.seg{display:flex;gap:0}
+.btn{background:linear-gradient(#4a4842,#33312c);color:var(--cr);border:1px solid #14130f;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);border-radius:4px;padding:8px 16px;font-weight:700;min-height:44px}
+.btn:hover{background:linear-gradient(#56534c,#3b3933)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg .btn{border-radius:0;min-width:120px}
+.seg .btn:first-child{border-radius:4px 0 0 4px}
+.seg .btn:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg .btn[aria-pressed=true]{background:linear-gradient(#f7b25a,#e48a2a);color:#2b1600;border-color:#9a5413}
+.cta{background:linear-gradient(#f7b25a,#e48a2a);color:#2b1600;border:1px solid #9a5413;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);border-radius:4px;padding:10px 22px;font-weight:800;min-height:48px}
+.cta:hover{background:linear-gradient(#ffc06c,#ee9636)}
+.cta:disabled{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--lk);padding:6px 0;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.panel{background:var(--p);border:1px solid #14130f;box-shadow:0 0 0 1px #2c2b27;border-radius:4px;overflow:hidden}
+.pt{background:linear-gradient(#3a3833,#2a2925);border-bottom:1px solid #14130f;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);padding:8px 14px;font-weight:800;color:var(--cr);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pt small{font-weight:600;color:var(--mut);font-size:13px}
+.pb{padding:14px}
+.badge{display:inline-block;font-weight:700;padding:3px 10px;border-radius:10px;border:1px solid;white-space:nowrap}
+.b-red{background:var(--rdb);color:var(--rd);border-color:#7a2e20}.b-yellow{background:var(--ylb);color:var(--yl);border-color:#7a5a1e}.b-green{background:var(--gnb);color:var(--gn);border-color:#4c6b3c}.b-done{background:var(--blb);color:var(--bl);border-color:#3e4a8a}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--or);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;margin-right:6px;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.foot{max-width:1280px;margin:0 auto;padding:40px 24px 28px;text-align:center;font-size:13px;color:#9a968d}
+
+/* simple view */
+.sv{max-width:780px;margin:0 auto;padding:20px 24px 0;font-size:19px}
+.sv h1{font-family:'Archivo Black',Archivo,sans-serif;font-size:clamp(28px,5vw,38px);font-weight:400}
+.sv h2{font-family:'Archivo Black',Archivo,sans-serif;font-weight:400;font-size:clamp(24px,4vw,32px);text-wrap:balance}
+.sv .lead{font-size:20px;color:var(--mut);margin:10px 0 22px}
+.sv .card{display:block;width:100%;text-align:left;margin-bottom:14px;padding:0;color:inherit;font-weight:400}
+.sv .card .pb{display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+.sv .card b{font-size:20px;line-height:1.3;color:#fff}
+.sv .card:hover .panel{box-shadow:0 0 0 1px var(--or)}
+.sv .big{font-size:23px;line-height:1.45;color:var(--cr);margin:16px 0 10px}
+.sv .small{font-size:17px;color:var(--mut)}
+.sv .hold,.sv .ask{border-radius:4px;padding:16px 18px;margin:20px 0}
+.sv .hold{background:var(--rdb);border:2px solid var(--rd)}
+.sv .hold strong{color:var(--rd);display:block;font-size:21px;margin-bottom:4px}
+.sv .ask{background:var(--blb);border:2px solid var(--bl)}
+.sv .ask strong{display:block;font-size:20px;margin-bottom:6px;color:#fff}
+.sv .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.sv .btn,.sv .cta{min-height:52px;font-size:18px}
+.sv .lnk{font-size:18px;min-height:48px}
+.sv .fact{margin-bottom:14px}
+.sv .fact .pb{padding:16px 18px}
+.sv .fact.guess .panel{box-shadow:0 0 0 2px var(--yl)}
+.sv .fact .t{font-size:20px;color:#fff}
+.sv .nt{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--yl)}
+.sv .nt.up{color:var(--bl)}
+.sv .ok{color:var(--gn);font-weight:700;font-size:17px;margin-top:8px}
+.sv .busy .t{opacity:.5}
+.sv .src{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:14px 16px;margin-top:12px}
+.sv .src p{font-size:18px}
+.sv .from{font-size:16px;color:var(--mut);margin:8px 0 6px}
+.sv blockquote{margin:0;padding:10px 14px;border-left:4px solid var(--or);background:var(--g);font-size:19px;color:var(--cr)}
+.sv .chain{font-size:17px;color:var(--mut);margin-top:10px}
+.sv .chain b{color:var(--ink)}
+.fix{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:14px 16px;margin-top:12px}
+.fix label{display:block;font-weight:700;margin:6px 0}
+.fix textarea,.fix input[type=text],.add input{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:4px;background:#0e0e0d;color:var(--cr)}
+.sv .fix textarea{font-size:19px}
+.ck{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-weight:400!important}
+.ck input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--or)}
+.sv .end{border-top:2px solid var(--ln);margin-top:24px;padding-top:20px}
+.rule{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--ln)}
+.rule input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--or)}
+.add{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.add input{flex:1 1 240px;min-height:48px;font-size:17px}
+
+/* detailed view */
+.dv{max-width:1280px;margin:0 auto;padding:16px 24px 0;font-size:14.5px}
+.q4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.q4 .panel{padding:10px 14px}
+.q4 b{display:block;font-family:'Archivo Black',Archivo,sans-serif;font-size:28px;font-weight:400;line-height:1.1}
+.q4 span{font-size:13px;color:var(--mut)}
+.keys{font-size:13px;color:var(--mut);margin:0 0 12px}
+.keys kbd{background:var(--p);border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 5px;font:12px Archivo,sans-serif;color:var(--cr)}
+.grid{display:grid;grid-template-columns:290px minmax(0,1fr) 390px;gap:14px;align-items:start}
+.zcol{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+.run{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--ln);background:none;padding:12px 14px;color:inherit}
+.run:first-child{border-top:0}
+.run:hover{background:#2b2924}
+.run.on{background:#302d27;box-shadow:inset 3px 0 0 var(--or)}
+.run b{display:block;font-size:14px;line-height:1.3;color:#fff}
+.run .meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.s-red{background:var(--rd)}.s-yellow{background:var(--yl)}.s-green{background:var(--gn)}.s-done{background:var(--bl)}
+.tw{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--ln);font-size:13.5px}
+.tw input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--or)}
+.tw small{display:block;color:var(--mut);font-size:12.5px}
+.dv .add{padding:0 14px 14px}
+.dv .add input{min-height:40px;font-size:16px}
+.dv .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.dv .rh h2{font-family:'Archivo Black',Archivo,sans-serif;font-weight:400;font-size:clamp(22px,2.4vw,30px);max-width:24ch;text-wrap:balance}
+.dv .agent{color:var(--mut);font-size:13.5px;margin-top:6px}
+.dv .summary{font-size:18px;line-height:1.45;color:var(--cr);margin:14px 0}
+.dv .summary.hot{outline:2px dashed var(--or);outline-offset:4px}
+.alert{border-radius:4px;padding:12px 14px;margin:10px 0;font-size:14px}
+.alert.trip{background:var(--rdb);border:1px solid var(--rd)}
+.alert.spot{background:var(--blb);border:1px solid var(--bl)}
+.alert b{display:block;margin-bottom:4px;color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dv .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.claims{list-style:none;padding:0;margin:14px 0}
+.claim{border:1px solid var(--ln);background:var(--p2);border-radius:4px;padding:11px 13px;margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.claim:hover{border-color:#5a574f}
+.claim.judg{border-left:4px solid var(--yl)}
+.claim.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.claim.up{border-color:var(--bl);box-shadow:0 0 0 1px var(--bl)}
+.claim.down{border-color:var(--yl);box-shadow:0 0 0 1px var(--yl)}
+.claim.dim{opacity:.45}
+.claim .t{font-size:15px;color:#fff}
+.claim .c{font-size:12.5px;color:var(--mut);white-space:nowrap;text-align:right}
+.claim.busy .t{opacity:.45}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:1px 7px;border-radius:3px;background:#2e2c27;color:var(--mut)}
+.tag.j{background:var(--ylb);color:var(--yl)}.tag.x{background:var(--rdb);color:var(--rd)}.tag.v{background:var(--gnb);color:var(--gn)}.tag.f{background:var(--blb);color:var(--bl)}
+.tag.rel{font-weight:700}.tag.ru{background:var(--blb);color:var(--bl)}.tag.rd{background:var(--ylb);color:var(--yl)}
+.legend{font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border:2px solid;margin-right:4px;vertical-align:-1px}
+.dfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px;border-top:1px solid var(--ln)}
+.why{color:var(--mut);font-size:13.5px}
+.ladder{list-style:none;padding:0;margin:10px 0}
+.rung{padding:9px 12px 9px 14px;border-left:2px solid var(--ln);margin-left:calc(var(--d)*12px);cursor:pointer}
+.rung.cur{border-left-color:var(--or);background:#2e2a22}
+.rung h3{font-size:12.5px;color:var(--mut);margin-bottom:3px;font-weight:700}
+.rung.cur h3{color:var(--or)}
+.rung p{margin:0}
+.ev{border:1px solid var(--ln);background:var(--p2);border-radius:4px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+.ev .h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+.ev .q{color:var(--cr)}
+.ev code{display:block;font-size:12.5px;overflow-wrap:anywhere;background:#0e0e0d;padding:6px 8px;border-radius:3px;margin-bottom:6px}
+.ev .btn{margin-top:8px}
+.dv .fix label{font-size:13px;color:var(--mut);font-weight:600}
+.dv .fix ul{margin:4px 0 0;padding-left:18px}
+.empty{color:var(--mut)}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto;z-index:10}
+.md{width:min(820px,100%)}
+.md .pb{font-size:16px}
+.player{background:#0e0e0d;border:4px solid #0b0b0a;box-shadow:0 0 0 1px #3a3833}
+.screen{aspect-ratio:16/9;position:relative;background:linear-gradient(#2c3a46,#1d2731);display:flex;align-items:center;justify-content:center}
+.screen svg.sc{position:absolute;inset:0;width:100%;height:100%}
+.play{position:relative;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid var(--cr);display:flex;align-items:center;justify-content:center}
+.cap{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.75);color:var(--cr);font-size:13px;padding:3px 8px;border-radius:3px}
+.scrub{position:relative;height:10px;margin:8px;background:#3a3833}
+.scrub i{position:absolute;top:0;bottom:0;left:0;background:var(--or)}
+.scrub em{position:absolute;top:-4px;width:4px;height:18px;background:#fff}
+.tline{padding:10px 12px;border-left:3px solid var(--or);background:#24221e;margin:0 8px 8px}
+.tline .who2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tline .who2 b{color:var(--cr)}
+.page{background:#f4f1ea;color:#2a2620;padding:28px clamp(16px,4vw,44px);border:1px solid #14130f;font-family:Georgia,serif;font-size:15px}
+.page .ln{height:9px;background:#d8d3c8;border-radius:2px;margin:9px 0}
+.page .hl{outline:3px solid var(--or);outline-offset:4px;background:#fff6dc;padding:6px 8px;margin:16px 0}
+.page .pg{font-family:Archivo,sans-serif;font-size:12px;color:#6b665c;display:flex;justify-content:space-between;margin-bottom:12px}
+.pub h3{font-family:'Archivo Black',Archivo,sans-serif;font-weight:400;font-size:22px;margin-bottom:10px}
+.pub ol{padding-left:22px}
+.pub li{margin-bottom:8px}
+.pub sup{color:var(--lk)}
+.pub .srcs{font-size:14px;color:var(--mut);border-top:1px solid var(--ln);padding-top:10px;margin-top:12px}
+.draft{white-space:pre-wrap;background:#0e0e0d;border:1px solid var(--ln);border-radius:4px;padding:12px;font-size:15px;color:var(--cr)}
+@media(max-width:1180px){.grid{grid-template-columns:260px minmax(0,1fr)}.zcol{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.hd{padding:12px 16px 0}.wrapx,.sv,.dv{padding-left:16px;padding-right:16px}.logo span{font-size:26px}.nav a{padding:6px 8px 12px}.keys{display:none}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<header class="earth"><div class="hd">
+  <a href="#" class="logo" aria-label="Murmurum home"><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><g fill="#f3ead8"><path d="M4 18l4-3 4 3-4-1z"/><path d="M12 9l4-3 4 3-4-1z"/><path d="M20 14l4-3 4 3-4-1z"/><path d="M27 5l4-3 4 3-4-1z"/><path d="M15 24l4-3 4 3-4-1z"/><path d="M26 21l4-3 4 3-4-1z"/><path d="M6 28l3-2 3 2-3-1z"/></g></svg><span>MURMURUM</span></a>
+  <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Ask</a><a href="#">Meetings</a><a href="#">Studies</a><a href="#" class="cur" aria-current="page">Review</a><a href="#">Community</a></nav>
+  <div class="who">Signed in as <a href="#" style="color:#ffd9a8">karna</a><span class="vbadge">Reviewer</span></div>
+</div></header>
+<div class="wrapx">
+  <div class="crumb"><a href="#">Home</a> » <b>Review desk</b></div>
+  <div class="notice"><strong>Sample data:</strong> "Juniper Ridge" and everything in these reports is made up to show how the review desk works. None of it is a finding about a real agency.</div>
+  <div class="bar"><div class="seg" role="group" aria-label="View"><button class="btn" data-mode="simple">Simple view</button><button class="btn" data-mode="detailed">Detailed view</button></div><span id="hint" class="why"></span></div>
+</div>
+<div id="app"></div>
+<div id="modal"></div>
+<footer class="foot">Murmurum © 2026 · <a href="#" style="color:#b9b5ac">Terms of Use</a> · <a href="#" style="color:#b9b5ac">Privacy</a> · <a href="#" style="color:#b9b5ac">Corrections</a></footer>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,'');
+let saved='simple';try{saved=localStorage.getItem('mm-mode')||'simple'}catch(e){}
+const TYPES={budget:'Budget audits',procedure:'Procedure checks',votes:'Vote tracking',agenda:'Agenda watch'};
+const S={mode:saved,page:'home',sel:null,open:null,fixing:null,claim:null,level:0,modal:null,
+ trust:{budget:82,procedure:64,votes:91,agenda:95},
+ rules:[
+  {id:'k1',text:'If we\'re not sure who is speaking in a meeting video, say so.',scope:'All reports',on:true},
+  {id:'k2',text:'If we say the district broke a rule, show the law and the document that proves it.',scope:'All reports',on:true},
+  {id:'k3',text:'Money totals must match the district\'s payment records.',scope:'Budget audits',on:true},
+  {id:'k4',text:'Never contact district staff without asking me first.',scope:'All actions',on:true}]};
+
+const R=[
+{id:'rates',type:'procedure',title:'Were residents given enough notice before the water rate hearing?',dtitle:'Water rate hearing: was the Prop 218 notice window met?',agent:'Procedure checker',read:'14 documents and 1 meeting video',when:'Ran 2h ago',risk:.9,unc:.7,irr:.8,
+ found:'It looks like residents got 42 days\' notice. The law requires 45.',
+ summary:'The protest hearing appears to have come 42 days after notices went out, three days short of the 45-day minimum. That rests on a mailing date from a staff summary, not the mailing affidavit.',
+ hold:{rule:'k2',fact:'w1',text:'The mailing date comes from a staff summary. We couldn\'t find the official mailing record, so we can\'t prove this yet.'},
+ pra:{fact:'w1',status:null,draft:'To the Custodian of Records, Juniper Ridge Community Services District:\n\nUnder the California Public Records Act (Gov. Code § 7920.000 et seq.), I request a copy of the affidavit or proof of mailing for the Proposition 218 notices for the water rate hearing held April 14, 2026, including the date or dates the notices were mailed.\n\nElectronic copies are fine. Please let me know if any fees apply before processing.\n\nThank you,\nKarna Errande'},
+ facts:[
+ {id:'w1',t:'The notices were mailed on March 3, 2026.',conf:.88,
+  why:'This date is in the staff report. The official mailing record wasn\'t in the meeting packet.',from:'Staff report, April 14 meeting packet, page 3',q:'Rate notices were <mark>mailed March 3, 2026</mark> to all parcels of record.',
+  dec:'Took the mailing date from the April 14 staff report.',reason:'No affidavit of mailing was attached to the agenda packet. The staff report is the only dated document that names a mailing date.',
+  ev:[{k:'doc',t:'Staff report, Item 7, April 14 agenda packet',p:'Page 3',q:'Rate notices were <mark>mailed March 3, 2026</mark> to all parcels of record.'}],
+  fix:'The notices were mailed February 27, 2026, according to the official mailing record.',rule:'Take mailing dates from the official mailing record, not staff summaries.'},
+ {id:'w2',t:'The hearing was held on April 14, 2026.',conf:.99,
+  why:'The agenda, the video and the chair\'s own words all match.',from:'April 14 board meeting video, 41 minutes in. Speaker: board chair',q:'We\'ll now open the public hearing on the proposed water rates.',
+  dec:'Matched the hearing to the regular meeting video and agenda.',reason:'Agenda title, video date and the chair\'s opening statement all agree.',
+  ev:[{k:'tx',m:'Regular board meeting, Apr 14, 2026',ch:'Item 7 · Public hearing: water rates',ts:'00:41:12',len:'02:58:00',sp:'Board chair',sc:.94,q:'We\'ll now open the public hearing on the proposed water rates.'}]},
+ {id:'w3',t:'March 3 to April 14 is 42 days, which is 3 short of the 45 the law requires.',conf:.66,guess:true,feeds:true,deps:['w1','w2'],revBy:'w1',revised:'February 27 to April 14 is 46 days, which meets the 45-day requirement.',
+  why:'The California Constitution (Article XIII D, Section 6) says the hearing must be at least 45 days after the notices are mailed.',from:'California Constitution, Article XIII D, Section 6(a)(2)',q:'The agency shall conduct a public hearing upon the proposed fee or charge <mark>not less than 45 days after mailing</mark> the notice.',
+  dec:'Counted calendar days from the mailing date to the hearing date.',reason:'Art. XIII D §6(a)(2) requires the hearing at least 45 days after mailing. March 3 to April 14 is 42 days. A second mailing mentioned in public comment was not counted because no document backs it.',
+  ev:[{k:'doc',t:'California Constitution, art. XIII D, §6(a)(2)',p:'Primary source',q:'The agency shall conduct a public hearing upon the proposed fee or charge <mark>not less than 45 days after mailing</mark> the notice.'},{k:'tool',call:'days_between("2026-03-03","2026-04-14")',r:'42'}]},
+ {id:'w4',t:'One resident said at the meeting that she got her notice in late February.',conf:.55,guess:true,surprise:'Not mentioned in any staff document',
+  why:'We couldn\'t tell who she was, and no document backs this up. It may be worth asking the district for the mailing record.',from:'April 14 board meeting video, 1 hour 2 minutes in. Speaker: a resident, name not given',q:'I got mine the last week of February, so I don\'t know what this March date is.',
+  dec:'Logged it as an unverified lead rather than evidence.',reason:'The speaker didn\'t give a name and no document confirms it. Worth a records request for the affidavit.',
+  ev:[{k:'tx',m:'Regular board meeting, Apr 14, 2026',ch:'Item 7 · Public comment',ts:'01:02:47',len:'02:58:00',sp:'Resident (unidentified)',sc:.31,q:'I got mine the last week of February, so I don\'t know what this March date is.'}]}]},
+{id:'roads',type:'budget',title:'Did the district spend what it planned on roads last year?',dtitle:'Road maintenance FY26: budget vs. actuals',agent:'Budget auditor',read:'31 documents and 2 meeting videos',when:'Ran 5h ago',risk:.6,unc:.6,irr:.3,
+ found:'The district spent 18% less on roads than it planned, mostly because a road-sealing project got pushed to next year.',
+ summary:'Road maintenance came in 18% under budget, mostly because the slurry-seal project slipped to FY27. Two judgment calls shaped that number.',
+ facts:[
+ {id:'r1',t:'The road budget for last year was $1,240,000.',conf:.97,
+  why:'This is the budget the board adopted in June 2025.',from:'Adopted budget 2025–26, page 14',q:'Road Maintenance: <mark>Adopted $1,240,000</mark>',
+  dec:'Used the adopted budget, not the mid-year revision.',reason:'The mid-year revision left Fund 210 unchanged, so both give the same figure.',
+  ev:[{k:'doc',t:'Adopted budget FY2025-26',p:'Page 14',q:'Fund 210 Road Maintenance: <mark>Adopted $1,240,000</mark>'}]},
+ {id:'r3',t:'We did not count a $96,000 down payment for road sealing as last year\'s spending, because the work happens this year.',conf:.61,guess:true,
+  why:'The payment went out in May 2026, but staff said the project counts toward next year. If you count it in May instead, the district spent 10% less than planned, not 18%.',from:'May 12 board meeting video, 2 hours 14 minutes in. Speaker: finance manager',q:'The deposit goes out now but that project will be delivered and expensed in FY27.',
+  dec:'Classified the deposit by when the work happens (Aug 2026), not when it was paid (May 2026).',reason:'The warrant register posts it in FY26, but the staff report says it will be expensed in FY27. Counting it in FY26 would put spending at $1,112,800, 10% under budget.',
+  ev:[{k:'tool',call:'warrants.where(fund=210, vendor="Sierra Seal Co", fy=2026)',r:'1 row: May 19, 2026, $96,000, "deposit - slurry seal"'},{k:'tx',m:'Regular board meeting, May 12, 2026',ch:'Item 9 · Road program update',ts:'02:14:05',len:'02:40:00',sp:'Finance manager',sc:.89,q:'The deposit goes out now but that project will be delivered and expensed in FY27.'}],
+  fix:'Count the $96,000 down payment as last year\'s spending, because that\'s when it was paid.',rule:'Count money in the year it was paid.'},
+ {id:'r2',t:'The district spent $1,016,800 on roads, which is 18% less than planned.',conf:.93,feeds:true,deps:['r1','r3'],revBy:'r3',revised:'The district spent $1,112,800 on roads, which is 10% less than planned.',
+  why:'The payment records add up to $1,112,800. Taking out the $96,000 down payment leaves $1,016,800.',from:'District payment records, road fund, 147 payments',q:'Total paid: $1,112,800',
+  dec:'Summed Fund 210 warrants for FY26, minus the deposit.',reason:'Register total is $1,112,800. Subtracting the $96,000 deposit gives $1,016,800, which is 82% of budget.',
+  ev:[{k:'tool',call:'sum(warrants.amount where fund=210 and fy=2026)',r:'$1,112,800 (147 rows)'},{k:'tool',call:'1112800 - 96000; 1016800 / 1240000',r:'1,016,800; 0.82'}]},
+ {id:'r4',t:'Most of the gap is the road-sealing project moving to next year.',conf:.78,feeds:true,deps:['r2','r3'],revBy:'r3',surprise:'Last year this fund landed within 2% of budget',revised:'Some of the gap is the timing of the down payment. The other $127,200 isn\'t explained anywhere in the documents.',
+  why:'Last year the district landed within 2% of its road budget, so this year is unusual.',from:'Our math: $1,240,000 planned minus $1,016,800 spent',q:'$223,200 less than planned',
+  dec:'Attributed the gap to the project that moved years.',reason:'$96,000 of the $223,200 gap is the deposit. The rest is spread across small line items with no staff explanation.',
+  ev:[{k:'tool',call:'1240000 - 1016800',r:'223,200'}]},
+ {id:'r5',t:'The General Manager approved the change order. We identified him by his voice.',conf:.84,guess:true,
+  why:'His voice matched with 84% certainty, and someone called him by his title 20 seconds earlier.',from:'May 12 board meeting video, 2 hours 16 minutes in',q:'I\'ll sign off on the change order today so the crew can mobilize.',
+  dec:'Identified the approving speaker by voiceprint.',reason:'Voiceprint match is 84%, above the 80% line. The speaker is also addressed by title 20 seconds earlier.',
+  ev:[{k:'tx',m:'Regular board meeting, May 12, 2026',ch:'Item 9 · Road program update',ts:'02:16:40',len:'02:40:00',sp:'General Manager (voiceprint)',sc:.84,q:'I\'ll sign off on the change order today so the crew can mobilize.'}]}]},
+{id:'grants',type:'votes',title:'How has the board voted on wildfire brush-clearing grants?',dtitle:'Board votes on fire-fuel reduction grants, 2024 to 2026',agent:'Vote tracker',read:'22 meetings',when:'Ran yesterday',risk:.4,unc:.3,irr:.2,quick:'g2',
+ found:'The board voted on 6 grant items since 2024 and approved all of them. Two were close votes, 3 to 2.',
+ summary:'The board voted on six grant items and passed all six. Two were 3 to 2, with the same two directors dissenting both times.',
+ facts:[
+ {id:'g1',t:'The board voted on 6 brush-clearing grant items from January 2024 to October 2026, and all passed.',conf:.95,feeds:true,
+  why:'We searched every agenda and checked each vote in the minutes.',from:'Board minutes, 2024–2026',q:'6 items, 6 approved',
+  dec:'Matched agenda items by grant program name and keyword.',reason:'Searched every agenda for the program names and "fuel reduction", then confirmed each vote in the minutes.',
+  ev:[{k:'tool',call:'agenda.search("fuel reduction" OR program_names, 2024-01..2026-10)',r:'6 action items, 6 approved in minutes'}]},
+ {id:'g2',t:'Two of the votes were 3 to 2, and the same two board members voted no both times.',conf:.9,feeds:true,deps:['g1'],surprise:'First split votes on this topic since 2022',
+  why:'The minutes list how each member voted.',from:'Minutes, March 11 and August 12, 2025',q:'Motion carried <mark>3-2 (Directors B and D opposed)</mark>.',
+  dec:'Read the roll call from the minutes, not the video.',reason:'The minutes record named roll calls. The video was used only to confirm the count.',
+  ev:[{k:'doc',t:'Minutes, Mar 11, 2025',p:'Page 4',q:'Motion carried <mark>3-2 (Directors B and D opposed)</mark>.'},{k:'doc',t:'Minutes, Aug 12, 2025',p:'Page 6',q:'Motion carried <mark>3-2 (Directors B and D opposed)</mark>.'}]},
+ {id:'g3',t:'The district accepted $412,500 in grant money across 3 grants.',conf:.92,deps:['g1'],
+  why:'The other 3 votes were to apply, not to accept money: $180,000 + $150,000 + $82,500.',from:'Our math from the minutes',q:'$412,500 total',
+  dec:'Counted accepted awards only, not applications.',reason:'Three of the six items accepted awards. The others authorized applications.',
+  ev:[{k:'tool',call:'180000 + 150000 + 82500',r:'412,500'}]}]},
+{id:'fees',type:'agenda',title:'Are any new fees coming up at district meetings?',dtitle:'Weekly scan: new agenda items mentioning fees',agent:'Agenda watcher',read:'3 agendas',when:'Ran 40m ago',risk:.2,unc:.2,irr:.1,quick:'f1',
+ found:'Two upcoming items mention fees: room rental prices and the gate-access fee. Neither is up for a vote this week.',
+ summary:'Two new items mention fees, a facility rental update and a gate-access fee review. Neither is up for a vote this week.',
+ facts:[
+ {id:'f1',t:'Two new agenda items mention fees: room rental prices and the gate-access fee.',conf:.96,feeds:true,
+  why:'We looked for any item that mentions a fee, rate or charge.',from:'Committee agenda, November 24, 2026',q:'<mark>Facility rental fee schedule update</mark>. <mark>Gate access fee review</mark>.',
+  dec:'Flagged any item whose title or staff report mentions a fee, rate or charge.',reason:'Scanned the Nov 24 agenda and two committee agendas.',
+  ev:[{k:'doc',t:'Committee agenda, Nov 24, 2026',p:'Items 3 and 5',q:'<mark>Facility rental fee schedule update</mark>. <mark>Gate access fee review</mark>.'}]},
+ {id:'f2',t:'Neither item is up for a vote this week.',conf:.9,feeds:true,deps:['f1'],
+  why:'Both are listed as discussion only.',from:'Committee agenda, November 24, 2026, page 1',q:'Items 3 and 5: <mark>no action will be taken</mark>.',
+  dec:'Read the action type on each item.',reason:'Both are listed as information or discussion, not action.',
+  ev:[{k:'doc',t:'Committee agenda, Nov 24, 2026',p:'Page 1',q:'Items 3 and 5: <mark>no action will be taken</mark>.'}]}]}];
+
+const UPD={
+ w1:{found:'With the corrected mailing date, residents got 46 days\' notice. That meets the 45-day requirement.',summary:'With the affidavit date of February 27, the hearing came 46 days after mailing and meets the 45-day minimum.'},
+ r3:{found:'The district spent 10% less on roads than it planned. Part of that is the timing of a down payment. $127,200 of it isn\'t explained.',summary:'Road maintenance came in 10% under budget. Part of the gap is the slurry-seal deposit\'s timing; $127,200 is unexplained.'}};
+
+const rule=id=>S.rules.find(r=>r.id===id);
+const cur=()=>R.find(r=>r.id===S.sel);
+const holdOpen=r=>!!r.hold&&rule(r.hold.rule).on&&!r.facts.find(f=>f.id===r.hold.fact).done;
+const status=r=>r.ok?'done':holdOpen(r)?'red':r.facts.some(f=>f.guess&&!f.done)?'yellow':'green';
+const ORDER={red:0,yellow:1,green:2,done:3};
+const SL={red:'Needs you to look',yellow:'Has a couple of guesses to check',green:'Looks fine',done:'Published'};
+const DL={red:'Tripwire hit',yellow:'Judgment calls to review',green:'Ready to publish',done:'Published'};
+const prio=r=>r.risk*r.unc*r.irr;
+const LEVELS=['Claim','Decision','Reasoning','Evidence'];
+const app=document.getElementById('app'),modal=document.getElementById('modal');
+const $=id=>document.getElementById(id);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const down=(r,id)=>r.facts.filter(x=>x.deps?.includes(id));
+const up=(r,f)=>(f.deps||[]).map(id=>r.facts.find(x=>x.id===id));
+const panel=(title,body,extra='')=>`<div class="panel"${extra}>${title?`<div class="pt">${title}</div>`:''}<div class="pb">${body}</div></div>`;
+const secs=t=>t.split(':').reduce((a,b)=>a*60+ +b,0);
+
+/* ---------- simple view ---------- */
+function sHome(){
+  const need=R.filter(r=>['red','yellow'].includes(status(r))).length;
+  const list=[...R].sort((a,b)=>ORDER[status(a)]-ORDER[status(b)]);
+  return`<div class="sv"><h1>Your reports</h1>
+  <p class="lead">Murmurum read the district's meetings and documents and wrote ${R.length} reports. ${need?`${need} ${need===1?'needs':'need'} a quick look from you.`:'None of them need you right now.'}</p>
+  ${list.map(r=>`<button class="card" data-r="${r.id}"><div class="panel"><div class="pb"><b>${esc(r.title)}</b><span><span class="badge b-${status(r)}">${SL[status(r)]}</span></span></div></div></button>`).join('')}
+  <button class="lnk" data-page="rules">Things Murmurum always checks</button></div>`;
+}
+function sFact(r,f){
+  const o=S.open===f.id,x=S.fixing===f.id,dn=down(r,f.id);
+  const ev=f.ev.find(e=>e.k!=='tool');
+  const body=`${f.guess&&!f.done?'<div class="nt">This is our best guess. Please check it.</div>':''}
+  ${f.updated?'<div class="nt up">Updated after your fix.</div>':''}
+  ${r.pra?.fact===f.id&&r.pra.status?'<div class="nt up">Waiting on the records request you sent.</div>':''}
+  <div class="t">${f.busy?'<span class="spin"></span>Updating… ':''}${esc(f.t)}</div>
+  ${f.done==='right'?'<div class="ok">You said this is right.</div>':''}${f.done==='fixed'?'<div class="ok">You fixed this.</div>':''}
+  <div class="row"><button class="lnk" data-src="${f.id}">${o?'Hide where this came from':'Where did this come from?'}</button></div>
+  ${o?`<div class="src"><p>${esc(f.why)}</p><div class="from">${esc(f.from)}</div><blockquote>${f.q}</blockquote>
+    ${ev?`<div class="row"><button class="btn" data-view="${f.id}">${ev.k==='tx'?`Play this moment (${esc(ev.ts)})`:`Open ${esc(ev.p.toLowerCase())}`}</button></div>`:''}
+    ${dn.length||f.feeds?`<div class="chain"><b>If this is wrong, it also changes:</b> ${[...dn.map(d=>esc(d.t)),...(f.feeds?['the main finding at the top']:[])].join(' · ')}</div>`:''}</div>`:''}
+  ${!f.done&&!f.busy&&!x?`<div class="row"><button class="btn" data-right="${f.id}">That's right</button><button class="btn" data-wrong="${f.id}">That's wrong</button></div>`:''}
+  ${x?`<form class="fix" id="fixform"><label for="fx">What's actually true?</label><textarea id="fx" rows="3">${esc(f.fix||f.t)}</textarea>
+   <label class="ck"><input type="checkbox" id="fxr" checked><span>Remember this for future reports: "${esc(f.rule||'Double-check facts like this one.')}"</span></label>
+   <div class="row"><button class="cta" type="submit">Fix it</button><button type="button" class="btn" data-cancel="1">Never mind</button></div></form>`:''}`;
+  return`<div class="fact${f.guess&&!f.done?' guess':''}${f.busy?' busy':''}" id="f-${f.id}">${panel('',body)}</div>`;
+}
+function sReport(){
+  const r=cur(),s=status(r),q=r.quick&&r.facts.find(f=>f.id===r.quick&&!f.done);
+  return`<div class="sv"><button class="lnk" data-page="home">« Back to all reports</button>
+  <h2 style="margin-top:10px">${esc(r.title)}</h2><p class="small" style="margin-top:8px">Murmurum read ${esc(r.read)}.</p>
+  <p class="big">${esc(r.found)}</p><span class="badge b-${s}">${SL[s]}</span>
+  ${holdOpen(r)?`<div class="hold"><strong>Hold on</strong>${esc(r.hold.text)}<div class="row"><button class="btn" data-show="${r.hold.fact}">Show me</button>${r.pra?(r.pra.status?`<span class="small">Records request sent. We'll update this when the district answers.</span>`:`<button class="btn" data-pra="1">Ask the district for the record</button>`):''}</div></div>`:''}
+  ${q?`<div class="ask"><strong>Quick check: is this right?</strong>${esc(q.t)}<div class="row"><button class="btn" data-right="${q.id}">Yes</button><button class="btn" data-wrong="${q.id}">No</button><button class="lnk" data-show="${q.id}">Show me the proof first</button></div></div>`:''}
+  <h3 style="margin:28px 0 12px;font-size:21px">What we found</h3>${r.facts.map(f=>sFact(r,f)).join('')}
+  <div class="end">${r.ok?`<p><strong>You published this report.</strong> Residents can read it now.</p><div class="row"><button class="btn" data-preview="1">See what residents see</button><button class="btn" data-undo="1">Take it back</button></div>`:
+  `<button class="cta" data-preview="1"${holdOpen(r)?' disabled':''}>Looks good. Show me the public version.</button><p class="small" style="margin-top:10px">${holdOpen(r)?'Deal with the "Hold on" box above first.':'You don\'t have to check every fact. Just the ones that look off to you.'}</p>`}</div></div>`;
+}
+function sRules(){
+  return`<div class="sv"><button class="lnk" data-page="home">« Back to all reports</button>
+  <h2 style="margin-top:10px">Things Murmurum always checks</h2>
+  <p class="lead">Every report is checked against these. If one fails, the report says "Hold on" and waits for you.</p>
+  ${panel('',S.rules.map(x=>`<label class="rule"><input type="checkbox" data-rule="${x.id}"${x.on?' checked':''}><span>${esc(x.text)}${x.mine?'<br><span class="small">Added when you fixed a report.</span>':''}</span></label>`).join('')+`<form class="add" id="addrule"><input id="newrule" type="text" placeholder="Add your own, like: Always show the meeting date" aria-label="New thing to check"><button class="cta" type="submit">Add</button></form>`)}</div>`;
+}
+
+/* ---------- detailed view ---------- */
+function relClass(r,f){
+  const c=r.facts.find(x=>x.id===S.claim);if(!c)return'';
+  if(f.id===c.id)return' on';
+  if(c.deps?.includes(f.id))return' up';
+  if(f.deps?.includes(c.id))return' down';
+  return' dim';
+}
+function dTags(r,f){
+  const t=[],c=r.facts.find(x=>x.id===S.claim);
+  if(c&&c.id!==f.id){if(c.deps?.includes(f.id))t.push('<span class="tag rel ru">Selected claim relies on this</span>');if(f.deps?.includes(c.id))t.push('<span class="tag rel rd">Changes if selected claim is wrong</span>')}
+  if(f.guess&&!f.done)t.push('<span class="tag j">Judgment call</span>');
+  if(holdOpen(r)&&r.hold.fact===f.id)t.push('<span class="tag x">Tripwire</span>');
+  if(r.pra?.fact===f.id&&r.pra.status)t.push('<span class="tag f">Waiting on records request</span>');
+  if(f.surprise)t.push(`<span class="tag">Unusual: ${esc(f.surprise)}</span>`);
+  if(r.quick===f.id&&!f.done)t.push('<span class="tag">Spot-check</span>');
+  if(f.done==='right')t.push('<span class="tag v">Verified by you</span>');
+  if(f.done==='fixed')t.push('<span class="tag f">Corrected by you</span>');
+  if(f.updated)t.push('<span class="tag f">Re-run after your correction</span>');
+  if(f.feeds)t.push('<span class="tag">Feeds the headline</span>');
+  return t.join('');
+}
+function evHTML(f,e,i){
+  if(e.k==='doc')return`<div class="ev"><div class="h"><span>${esc(e.t)}</span><span>${esc(e.p)}</span></div><div class="q">${e.q}</div><button class="btn" data-view="${f.id}" data-ev="${i}">Open ${esc(e.p.toLowerCase())}</button></div>`;
+  if(e.k==='tx')return`<div class="ev"><div class="h"><span>${esc(e.m)} · ${esc(e.ts)}</span><span>${esc(e.sp)} · ${Math.round(e.sc*100)}%</span></div><div class="q">“${esc(e.q)}”</div><button class="btn" data-view="${f.id}" data-ev="${i}">Play from ${esc(e.ts)}</button></div>`;
+  return`<div class="ev"><div class="h"><span>Tool call</span></div><code>${esc(e.call)}</code>→ ${esc(e.r)}</div>`;
+}
+function dZoom(r){
+  const f=r.facts.find(x=>x.id===S.claim);
+  if(!f)return panel('Evidence',`<p class="empty">Pick a claim to see what it rests on. You can go from the claim to the decision behind it, then the reasoning, then the exact meeting moment, document page or calculation.</p><p class="empty">Picking a claim also lights up the claims it relies on (blue) and the ones that would change if it's wrong (amber).</p>`);
+  const body=[esc(f.t),esc(f.dec),esc(f.reason),f.ev.map((e,i)=>evHTML(f,e,i)).join('')];
+  const dn=down(r,f.id);
+  return panel(`Evidence <small>Level ${S.level+1} of 4</small>`,`<div class="acts" style="margin-top:0"><button class="btn" data-z="-1"${S.level?'':' disabled'}>Zoom out</button><button class="btn" data-z="1"${S.level<3?'':' disabled'}>${S.level<3?`Zoom to ${LEVELS[S.level+1].toLowerCase()}`:'At the source'}</button></div>
+  <ol class="ladder">${LEVELS.map((L,i)=>`<li class="rung${i===S.level?' cur':''}" style="--d:${i}" data-lvl="${i}"><h3>${i+1} · ${L}</h3>${i<=S.level?(i===3?body[3]:`<p>${body[i]}</p>`):''}</li>`).join('')}</ol>
+  ${f.done||f.busy||S.fixing===f.id?'':`<div class="acts"><button class="btn" data-right="${f.id}">Mark verified</button><button class="btn" data-wrong="${f.id}">Correct this</button></div>`}
+  ${S.fixing===f.id?`<form class="fix" id="fixform"><label for="fx">What's actually true</label><textarea id="fx" rows="3">${esc(f.fix||f.t)}</textarea>
+   <label>Will re-run</label>${dn.length||f.feeds?`<ul>${dn.map(d=>`<li>${esc(d.t)}</li>`).join('')}${f.feeds?'<li>The report\'s headline finding</li>':''}</ul>`:'<p style="margin:4px 0">Nothing else depends on this claim.</p>'}
+   <label class="ck"><input type="checkbox" id="fxr" checked> Save as a tripwire for future runs</label>
+   <input type="text" id="fxrt" aria-label="Tripwire rule" value="${esc(f.rule||'Double-check claims like this one.')}">
+   <div class="acts"><button class="cta" type="submit">Apply correction</button><button type="button" class="btn" data-cancel="1">Cancel</button></div></form>`:''}`);
+}
+function detailed(){
+  if(!S.sel)S.sel=[...R].sort((a,b)=>prio(b)-prio(a))[0].id;
+  const r=cur(),s=status(r),q=r.quick&&r.facts.find(f=>f.id===r.quick&&!f.done);
+  const judg=r.facts.filter(f=>f.guess&&!f.done).length,ho=holdOpen(r);
+  const runs=[...R].sort((a,b)=>(!!a.ok-!!b.ok)||prio(b)-prio(a));
+  const sel=r.facts.find(x=>x.id===S.claim);
+  const Q=[[R.reduce((n,x)=>n+x.facts.filter(f=>f.guess&&!f.done).length,0),'Judgment calls to review'],[R.filter(holdOpen).length,'Tripwires open'],[R.filter(x=>x.pra?.status).length,'Waiting on records requests'],[R.filter(x=>status(x)==='green').length,'Ready to publish']];
+  return`<div class="dv"><div class="q4">${Q.map(([n,l])=>`<div class="panel"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="keys">Keys: <kbd>J</kbd>/<kbd>K</kbd> next and previous claim · <kbd>1</kbd>–<kbd>4</kbd> zoom level · <kbd>V</kbd> verify · <kbd>E</kbd> correct · <kbd>Esc</kbd> close. Spot-check accuracy: ${Object.keys(TYPES).map(k=>`${TYPES[k]} ${S.trust[k]}%`).join(', ')}.</p>
+  <div class="grid"><div style="display:flex;flex-direction:column;gap:14px">
+  <div class="panel"><div class="pt">Queue <small>most urgent first</small></div>${runs.map(x=>{const st=status(x);return`<button class="run${x.id===S.sel?' on':''}" data-run="${x.id}"><b>${esc(x.dtitle)}</b><div class="meta"><span><span class="dot s-${st}"></span>${DL[st]}</span><span>${esc(TYPES[x.type])}</span></div></button>`}).join('')}</div>
+  <div class="panel"><div class="pt">Tripwires</div>${S.rules.map(t=>`<label class="tw"><input type="checkbox" data-rule="${t.id}"${t.on?' checked':''}><span>${esc(t.text)}<small>${esc(t.scope)}${t.mine?' · from your correction':''}</small></span></label>`).join('')}
+  <form class="add" id="addrule"><input id="newrule" type="text" placeholder="Add a rule every run is checked against" aria-label="New tripwire"><button class="btn" type="submit">Add</button></form></div></div>
+  <div class="panel"><div class="pt">Report <small>${esc(r.agent)}</small></div><div class="pb">
+  <div class="rh"><div><h2>${esc(r.dtitle)}</h2><div class="agent">${esc(r.when)} · read ${esc(r.read)}</div></div><span class="badge b-${s}">${DL[s]}</span></div>
+  <p class="summary${sel?.feeds?' hot':''}">${esc(r.summary)}</p>
+  ${ho?`<div class="alert trip"><b>Tripwire: ${esc(rule(r.hold.rule).text)}</b>${esc(r.hold.text)}<div class="acts"><button class="btn" data-open="${r.hold.fact}">Inspect the claim</button>${r.pra?(r.pra.status?`<span class="why">Records request sent ${esc(r.pra.status)}.</span>`:'<button class="btn" data-pra="1">Draft a records request</button>'):''}</div></div>`:''}
+  ${q?`<div class="alert spot"><b>Spot-check: is this routine claim right?</b>${esc(q.t)}<div class="acts"><button class="btn" data-right="${q.id}">Looks right</button><button class="btn" data-wrong="${q.id}">It's wrong</button><button class="lnk" data-open="${q.id}">See evidence first</button></div></div>`:''}
+  ${sel?`<div class="legend"><span><i style="border-color:var(--or)"></i>Selected</span><span><i style="border-color:var(--bl)"></i>It relies on</span><span><i style="border-color:var(--yl)"></i>Changes if it's wrong</span>${sel.feeds?'<span><i style="border-color:var(--or);border-style:dashed"></i>Feeds the headline</span>':''}</div>`:''}
+  <ol class="claims">${r.facts.map(f=>`<li class="claim${f.guess?' judg':''}${relClass(r,f)}${f.busy?' busy':''}" tabindex="0" data-open="${f.id}"><span class="t">${f.busy?'<span class="spin"></span>Re-running… ':''}${esc(f.t)}</span><span class="c">${Math.round(f.conf*100)}% sure</span><div class="tags">${dTags(r,f)}</div></li>`).join('')}</ol>
+  <div class="dfoot">${r.ok?`<button class="btn" data-preview="1">View public version</button><button class="btn" data-undo="1">Unpublish</button><span class="why">Published.</span>`:`<button class="cta" data-preview="1"${ho?' disabled':''}>Approve and preview</button><span class="why">${ho?'Clear the tripwire first.':judg?`${judg} judgment call${judg>1?'s':''} unreviewed. They'll be marked unconfirmed in the public version.`:'Nothing needs you.'}</span>`}</div>
+  </div></div>
+  <div class="zcol" id="zoom">${dZoom(r)}</div></div></div>`;
+}
+
+/* ---------- modals ---------- */
+function mViewer(f,e){
+  if(e.k==='tx'){
+    const pct=Math.min(100,secs(e.ts)/secs(e.len)*100);
+    return`<div class="player"><div class="screen"><svg class="sc" viewBox="0 0 400 225" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="0" y="140" width="400" height="85" fill="#3b2f25"/><rect x="30" y="110" width="340" height="38" rx="3" fill="#5a4532"/><g fill="#1a1612"><circle cx="75" cy="96" r="11"/><rect x="62" y="106" width="26" height="30" rx="6"/><circle cx="140" cy="94" r="11"/><rect x="127" y="104" width="26" height="32" rx="6"/><circle cx="200" cy="92" r="12"/><rect x="186" y="103" width="28" height="33" rx="6"/><circle cx="262" cy="94" r="11"/><rect x="249" y="104" width="26" height="32" rx="6"/><circle cx="326" cy="96" r="11"/><rect x="313" y="106" width="26" height="30" rx="6"/></g><rect x="160" y="32" width="80" height="44" rx="2" fill="#24303a" stroke="#4b5b68"/></svg>
+    <span class="play"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M3 2l17 10L3 22z" fill="#f3ead8"/></svg></span><span class="cap">${esc(e.m)} · ${esc(e.ts)} of ${esc(e.len)}</span></div>
+    <div class="scrub" title="Position in the meeting"><i style="width:${pct}%"></i><em style="left:calc(${pct}% - 2px)"></em></div>
+    <div style="padding:0 8px 4px;font-size:13px;color:var(--mut)">Chapter: ${esc(e.ch)}</div>
+    <div class="tline"><div class="who2"><b>${esc(e.sp)}</b><span style="font-size:13px;color:${e.sc>=.8?'var(--gn)':e.sc>=.6?'var(--yl)':'var(--rd)'}">${Math.round(e.sc*100)}% voice match</span><span style="font-size:13px;color:var(--mut);margin-left:auto">${esc(e.ts)}</span></div><div>“${esc(e.q)}”</div></div></div>
+    <p class="why" style="margin-top:10px">On the live site this plays the recording from ${esc(e.ts)}, with the transcript scrolling alongside.</p>`;
+  }
+  const lines=n=>Array.from({length:n},(_,i)=>`<div class="ln" style="width:${[96,88,92,74,90,82][i%6]}%"></div>`).join('');
+  return`<div class="page"><div class="pg"><span>${esc(e.t)}</span><span>${esc(e.p)}</span></div>${lines(5)}<div class="hl">${e.q}</div>${lines(7)}</div>
+  <p class="why" style="margin-top:10px">On the live site this opens the PDF at this page with the quoted passage boxed.</p>`;
+}
+function mPreview(r){
+  const fs=r.facts.filter(f=>!f.busy);
+  return`<div class="pub"><p class="why">This is what residents will see. Internal notes, confidence numbers and tripwires are stripped out.</p>
+  <h3>${esc(r.title)}</h3><p style="color:var(--cr);font-size:18px">${esc(r.found)}</p>
+  <ol>${fs.map((f,i)=>`<li>${f.guess&&!f.done?'<strong style="color:var(--yl)">Not yet confirmed:</strong> ':''}${esc(f.t)}<sup>[${i+1}]</sup></li>`).join('')}</ol>
+  <div class="srcs"><strong>Sources</strong>${fs.map((f,i)=>`<div>[${i+1}] ${esc(f.from)}</div>`).join('')}</div>
+  <p class="why" style="margin-top:10px">Prepared from public records by Murmurum. Spotted an error? Use the Corrections link.</p>
+  <div class="acts">${r.ok?'':'<button class="cta" data-publish="1">Publish</button>'}<button class="btn" data-copy="pub">Copy as text</button><button class="btn" data-close="1">${r.ok?'Close':'Back to editing'}</button><span class="why" id="copied" aria-live="polite"></span></div></div>`;
+}
+function pubText(r){const fs=r.facts.filter(f=>!f.busy);return`${r.title}\n\n${r.found}\n\n${fs.map((f,i)=>`${i+1}. ${f.guess&&!f.done?'Not yet confirmed: ':''}${f.t} [${i+1}]`).join('\n')}\n\nSources\n${fs.map((f,i)=>`[${i+1}] ${f.from}`).join('\n')}\n\nPrepared from public records by Murmurum.`}
+function mPra(r){
+  return`<p class="why">Murmurum never contacts the district for you. Copy this, send it yourself, then mark it sent so the report knows it's waiting.</p>
+  <div class="draft">${esc(r.pra.draft)}</div>
+  <div class="acts"><button class="btn" data-copy="pra">Copy text</button><button class="cta" data-prasent="1">I sent it</button><button class="btn" data-close="1">Not now</button><span class="why" id="copied" aria-live="polite"></span></div>`;
+}
+function drawModal(){
+  const m=S.modal;if(!m){modal.innerHTML='';return}
+  const r=cur();let title='',body='';
+  if(m.k==='view'){const f=r.facts.find(x=>x.id===m.f),e=f.ev[m.i];title=e.k==='tx'?'Meeting player':'Document viewer';body=mViewer(f,e)}
+  if(m.k==='pub'){title='Public version';body=mPreview(r)}
+  if(m.k==='pra'){title='Records request draft';body=mPra(r)}
+  modal.innerHTML=`<div class="ov" data-close="1"><div class="md" role="dialog" aria-modal="true" aria-label="${title}"><div class="panel"><div class="pt">${title}<button class="btn" data-close="1" style="min-height:32px;padding:2px 10px">Close</button></div><div class="pb">${body}</div></div></div></div>`;
+  modal.querySelector('.md .btn')?.focus();
+}
+
+/* ---------- shared ---------- */
+function draw(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  $('hint').textContent=S.mode==='simple'?'Big text, plain words, one report at a time.':'Every claim, its evidence and how claims depend on each other.';
+  app.innerHTML=S.mode==='detailed'?detailed():S.page==='rules'?sRules():S.page==='report'&&S.sel?sReport():sHome();
+  drawModal();
+}
+function jump(id){const el=S.mode==='detailed'?$('zoom'):$('f-'+id);if(el&&(S.mode==='simple'||innerWidth<1180))el.scrollIntoView({behavior:calm(),block:S.mode==='simple'?'center':'start'})}
+function openClaim(id){if(S.claim!==id){S.claim=id;S.level=0;S.fixing=null}draw()}
+function applyFix(){
+  const r=cur(),f=r.facts.find(x=>x.id===S.fixing);if(!f)return;
+  const v=$('fx').value.trim();if(!v)return;
+  f.t=v;f.done='fixed';
+  if($('fxr').checked){const rt=($('fxrt')?.value||f.rule||'Double-check facts like this one.').trim();if(rt)S.rules.push({id:'m'+Date.now(),text:rt,scope:TYPES[r.type],on:true,mine:true})}
+  if(r.quick===f.id)S.trust[r.type]=Math.max(10,S.trust[r.type]-15);
+  const ds=down(r,f.id);ds.forEach(x=>x.busy=true);
+  const fid=f.id;S.fixing=null;draw();
+  setTimeout(()=>{ds.forEach(x=>{x.busy=false;if(x.revBy===fid&&x.revised)x.t=x.revised;x.updated=true});if(UPD[fid])Object.assign(r,UPD[fid]);draw()},1400);
+}
+function verify(id){const r=cur(),f=r.facts.find(x=>x.id===id);if(!f||f.done)return;f.done='right';if(r.quick===f.id)S.trust[r.type]=Math.min(99,S.trust[r.type]+2);draw()}
+function correct(id){S.fixing=id;S.open=id;S.claim=id;S.level=3;draw();jump(id)}
+async function copy(t){try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Couldn\'t copy here. Select the text and copy it instead.'}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-open],[data-lvl],.ov');if(!b)return;const d=b.dataset;
+  if(b.classList.contains('ov')&&e.target!==b)return;
+  if(d.close){S.modal=null;drawModal();return}
+  if(d.mode){S.mode=d.mode;S.fixing=null;try{localStorage.setItem('mm-mode',S.mode)}catch(err){}if(S.mode==='simple'&&S.sel&&S.page==='home')S.page='report';draw();return}
+  if(d.page){S.page=d.page;S.fixing=null;draw();scrollTo(0,0);return}
+  if(d.r){S.sel=d.r;S.page='report';S.open=null;S.fixing=null;S.claim=null;draw();scrollTo(0,0);return}
+  if(d.run){S.sel=d.run;S.claim=null;S.level=0;S.fixing=null;draw();return}
+  const r=cur();
+  if(d.copy){copy(d.copy==='pub'?pubText(r):r.pra.draft);return}
+  if(d.src){S.open=S.open===d.src?null:d.src;draw();return}
+  if(d.show){S.open=d.show;draw();jump(d.show);return}
+  if(d.view){S.modal={k:'view',f:d.view,i:+(d.ev||r.facts.find(x=>x.id===d.view).ev.findIndex(x=>x.k!=='tool'))};drawModal();return}
+  if(d.preview){S.modal={k:'pub'};drawModal();return}
+  if(d.publish){r.ok=true;S.modal=null;draw();return}
+  if(d.pra){S.modal={k:'pra'};drawModal();return}
+  if(d.prasent){r.pra.status='Nov 26';S.modal=null;draw();return}
+  if(d.lvl){S.level=+d.lvl;draw();return}
+  if(d.open){openClaim(d.open);jump(d.open);return}
+  if(d.z){const n=S.level+ +d.z;if(n<0||n>3)return;S.level=n;draw();return}
+  if(d.right){verify(d.right);return}
+  if(d.wrong){correct(d.wrong);return}
+  if(d.cancel){S.fixing=null;draw();return}
+  if(d.undo){r.ok=false;draw();return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(S.modal){S.modal=null;drawModal()}else if(S.fixing){S.fixing=null;draw()}else if(S.claim&&S.mode==='detailed'){S.claim=null;draw()}return}
+  const el=e.target.closest?.('.claim');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click();return}
+  if(S.mode!=='detailed'||S.modal||/INPUT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const r=cur(),ids=r.facts.map(f=>f.id),i=ids.indexOf(S.claim),k=e.key.toLowerCase();
+  if(k==='j'||k==='k'){e.preventDefault();const n=i<0?0:Math.max(0,Math.min(ids.length-1,i+(k==='j'?1:-1)));openClaim(ids[n]);document.querySelector(`.claim[data-open="${ids[n]}"]`)?.focus({preventScroll:false});return}
+  if(/^[1-4]$/.test(k)&&S.claim){S.level=+k-1;draw();return}
+  if(k==='v'&&S.claim){verify(S.claim);return}
+  if(k==='e'&&S.claim){correct(S.claim);setTimeout(()=>$('fx')?.focus(),0)}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.rule){rule(e.target.dataset.rule).on=e.target.checked;draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='fixform'){applyFix();return}
+  if(e.target.id==='addrule'){const v=$('newrule').value.trim();if(v){S.rules.push({id:'n'+Date.now(),text:v,scope:'All reports',on:true});draw()}}
+});
+draw();
+}
+</script>
+</body>
+</html>
